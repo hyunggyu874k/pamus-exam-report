@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>파머스영어 내신 리포트</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #143A2F;
+    --on-key: #FFFFFF;
+    --accent: #1E6B52;
+    --accent-soft: #E8F3EE;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --red: #B91C1C;
+    --red-soft: #FEE2E2;
+    --blue: #1D4ED8;
+    --blue-soft: #DBEAFE;
+    --line: rgba(17, 18, 20, 0.08);
+    --paper-bg: #FFFFFF;
+    --paper-text: #14181F;
+    --paper-quiet: #5A6270;
+    --paper-fill: #F5F7FA;
+    --paper-navy: #162B49;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #34D399;
+      --on-key: #0D1F18;
+      --accent: #34D399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --blue: #60A5FA;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --line: rgba(255, 255, 255, 0.09);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+    font-size: 14px;
+  }
+  button {
+    appearance: none;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  button:active { transform: scale(0.97); }
+  input, select, textarea {
+    appearance: none;
+    width: 100%;
+    background: var(--fill);
+    border: none;
+    border-radius: 12px;
+    padding: 11px 13px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--ground);
+    padding: 12px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .brand-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-pill {
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-pill.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Mobile Mode Switch */
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px 4px;
+  }
+  .mode-tab {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mode-tab.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Layout */
+  .workspace {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 960px) {
+    .mode-tabs { display: none; }
+    .workspace {
+      grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+      align-items: start;
+      padding: 18px 24px 40px;
+      gap: 24px;
+    }
+    .pane { display: block !important; }
+  }
+  .pane.hidden { display: none; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-note {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .field {
+    margin-bottom: 10px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 5px;
+  }
+
+  /* Photo uploader */
+  .upload-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 92px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--fill);
+    text-align: center;
+    cursor: pointer;
+  }
+  .upload-zone strong { font-size: 14px; }
+  .upload-zone span { font-size: 12px; color: var(--quiet); }
+  .thumb-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 10px;
+    min-width: 0;
+  }
+  .thumb-item {
+    position: relative;
+    width: 72px;
+    height: 92px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--fill);
+  }
+  .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.68);
+    color: #fff;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo-viewer {
+    margin-top: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--fill);
+    position: relative;
+  }
+  .photo-viewer img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    display: block;
+  }
+  .photo-viewer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .ai-helper-link {
+    margin-top: 10px;
+    min-height: 44px;
+    width: 100%;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  /* Area stats rows */
+  .area-row {
+    display: grid;
+    grid-template-columns: 74px 1fr 18px 1fr 48px;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .area-row:last-child { margin-bottom: 0; }
+  .area-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .area-slash {
+    text-align: center;
+    color: var(--quiet);
+    font-size: 13px;
+  }
+  .area-pct {
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Wrong note cards */
+  .wrong-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .wrong-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .wrong-item-top .num-badge {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .icon-btn {
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 10px;
+    background: var(--card);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--quiet);
+  }
+  .icon-btn.danger { color: var(--red); }
+  .wrong-item input, .wrong-item select, .wrong-item textarea {
+    background: var(--card);
+  }
+  .btn-add {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Preset chips */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Saved list */
+  .saved-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    margin-bottom: 8px;
+  }
+  .saved-row:last-child { margin-bottom: 0; }
+  .saved-info { min-width: 0; }
+  .saved-name { font-size: 14px; font-weight: 700; }
+  .saved-meta { font-size: 12px; color: var(--quiet); }
+  .saved-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* Preview Toolbar */
+  .preview-sticky {
+    position: sticky;
+    top: 72px;
+  }
+  .preview-bar {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .switch {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--fill);
+    position: relative;
+    transition: background 150ms ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 150ms ease;
+  }
+  .switch.on { background: var(--key); }
+  .switch.on::after { transform: translateX(18px); }
+
+  .export-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-export {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-export.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* A4 Paper Preview */
+  .paper-wrap {
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .paper {
+    width: 100%;
+    max-width: 794px;
+    margin: 0 auto;
+    background: var(--paper-bg);
+    color: var(--paper-text);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    font-size: 13px;
+    line-height: 1.48;
+  }
+  .paper.compact {
+    padding: 20px 22px 18px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .paper-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--paper-navy);
+    gap: 12px;
+  }
+  .paper-academy {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1E6B52;
+    margin-bottom: 4px;
+  }
+  .paper-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--paper-navy);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .paper.compact .paper-title { font-size: 18px; }
+  .paper-meta-right {
+    text-align: right;
+    font-size: 11.5px;
+    color: var(--paper-quiet);
+    flex-shrink: 0;
+  }
+  .student-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+    background: var(--paper-fill);
+    border-radius: 10px;
+    padding: 11px 14px;
+  }
+  .s-cell-label {
+    font-size: 10.5px;
+    color: var(--paper-quiet);
+    margin-bottom: 2px;
+  }
+  .s-cell-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--paper-text);
+  }
+  .paper-score-row {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 560px) {
+    .student-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .paper-score-row { grid-template-columns: 1fr; }
+    .paper { padding: 18px 16px; }
+  }
+  .score-box {
+    background: var(--paper-navy);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .score-box-label {
+    font-size: 11px;
+    opacity: 0.78;
+    margin-bottom: 4px;
+  }
+  .score-box-num {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .score-box-num span {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0.78;
+  }
+  .score-delta {
+    margin-top: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6EE7B7;
+  }
+  .area-box {
+    background: var(--paper-fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .p-sec-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--paper-navy);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .p-bar-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 78px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .p-bar-row:last-child { margin-bottom: 0; }
+  .p-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    overflow: hidden;
+  }
+  .p-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #1E6B52;
+  }
+  .p-bar-val {
+    text-align: right;
+    font-weight: 700;
+    color: var(--paper-text);
+    font-size: 11.5px;
+  }
+
+  .paper-section {
+    margin-top: 14px;
+  }
+  .paper.compact .paper-section { margin-top: 10px; }
+  .wrong-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .wrong-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--paper-quiet);
+    padding: 6px 8px;
+    background: var(--paper-fill);
+  }
+  .wrong-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #EDF2F7;
+    vertical-align: top;
+    font-size: 12px;
+  }
+  .paper.compact .wrong-table td { padding: 5px 7px; font-size: 11.5px; }
+  .tag-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #E8F3EE;
+    color: #143A2F;
+    white-space: nowrap;
+  }
+  .tag-pill.warn { background: #FEF3C7; color: #92400E; }
+  .tag-pill.danger { background: #FEE2E2; color: #991B1B; }
+
+  .coaching-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 560px) {
+    .coaching-grid { grid-template-columns: 1fr; }
+  }
+  .coach-card {
+    background: var(--paper-fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .coach-card.home {
+    background: #EDF7F2;
+  }
+  .coach-body {
+    font-size: 12.5px;
+    color: var(--paper-text);
+    white-space: pre-line;
+    line-height: 1.5;
+  }
+  .paper.compact .coach-body { font-size: 11.5px; line-height: 1.42; }
+
+  .paper-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--paper-quiet);
+    gap: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #111214;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+    z-index: 99;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Print A4 1-page */
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    body { background: #FFFFFF !important; }
+    .topbar, .mode-tabs, #editPane, .preview-bar, .toast { display: none !important; }
+    .workspace { display: block !important; padding: 0 !important; max-width: none !important; }
+    .pane { display: block !important; }
+    .paper-wrap { overflow: visible !important; padding: 0 !important; }
+    .paper {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      max-width: none !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Inline icon sprite (standalone build: replaces the Pickle mini-app runtime glyph shelf) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="glyph-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+  </symbol>
+  <symbol id="glyph-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>
+  </symbol>
+  <symbol id="glyph-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/>
+    <circle cx="12" cy="13" r="3"/>
+  </symbol>
+  <symbol id="glyph-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M3 3v16a2 2 0 0 0 2 2h16"/>
+    <path d="M7 16h8"/>
+    <path d="M7 11h12"/>
+    <path d="M7 6h3"/>
+  </symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+    <path d="M20 6 9 17l-5-5"/>
+  </symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M12 15V3"/>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <path d="m7 10 5 5 5-5"/>
+  </symbol>
+  <symbol id="glyph-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M3 5h.01"/>
+    <path d="M3 12h.01"/>
+    <path d="M3 19h.01"/>
+    <path d="M8 5h13"/>
+    <path d="M8 12h13"/>
+    <path d="M8 19h13"/>
+  </symbol>
+  <symbol id="glyph-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+    <path d="m15 5 4 4"/>
+  </symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M5 12h14"/>
+    <path d="M12 5v14"/>
+  </symbol>
+  <symbol id="glyph-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M12 17V7"/>
+    <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/>
+    <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/>
+  </symbol>
+  <symbol id="glyph-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="glyph-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <circle cx="18" cy="5" r="3"/>
+    <circle cx="6" cy="12" r="3"/>
+    <circle cx="18" cy="19" r="3"/>
+    <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/>
+    <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+  </symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M10 11v6"/>
+    <path d="M14 11v6"/>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+    <path d="M3 6h18"/>
+    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  </symbol>
+  <symbol id="glyph-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M12 3v12"/>
+    <path d="m17 8-5-5-5 5"/>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+  </symbol>
+  <symbol id="glyph-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="glyph-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>
+    <path d="M14 2v5a1 1 0 0 0 1 1h5"/>
+    <path d="M10 9H8"/>
+    <path d="M16 13H8"/>
+    <path d="M16 17H8"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand-row">
+    <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-file-text"></use></svg></span>
+    <div style="min-width:0">
+      <div class="brand-title">파머스영어 내신 리포트</div>
+      <div class="brand-sub">학부모 발송용 1장 분석 보고서</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-pill" id="btnNew" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+      새 학생
+    </button>
+    <button class="btn-pill primary" id="btnSaveReport" type="button">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>
+      저장
+    </button>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" data-tab="edit" type="button">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
+    편집하기
+  </button>
+  <button class="mode-tab" data-tab="preview" type="button">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-eye"></use></svg>
+    1장 미리보기
+  </button>
+</div>
+
+<main class="workspace">
+  <!-- LEFT: EDIT PANE -->
+  <section class="pane" id="editPane">
+    <!-- 1. Exam Photos -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-camera"></use></svg>
+          시험지 사진 (참고 · 분석용)
+        </div>
+        <span class="card-note" id="photoCountNote">0장 첨부</span>
+      </div>
+      <label class="upload-zone" for="photoInput">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+        <strong>시험지 사진 올리기 (앞·뒷면 여러 장 가능)</strong>
+        <span>올린 사진을 보면서 바로 오답노트를 입력할 수 있어요</span>
+      </label>
+      <input id="photoInput" type="file" accept="image/*" multiple style="display:none">
+      <div class="thumb-strip" id="thumbStrip"></div>
+      <div class="photo-viewer" id="photoViewer" style="display:none">
+        <img id="viewerImg" src="" alt="시험지 확대 보기">
+        <div class="photo-viewer-bar">
+          <span id="viewerCaption">시험지 사진</span>
+          <button type="button" id="btnCloseViewer" style="font-weight:700">닫기</button>
+        </div>
+      </div>
+      <a class="ai-helper-link" href="prompt:파머스영어 내신 리포트 앱에 넣을 시험지 사진 보낼게요. 학생 정보와 오답노트 초안을 채워주세요.">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>
+        오비에게 채팅으로 시험지 사진 분석 맡기기
+      </a>
+    </div>
+
+    <!-- 2. Student & Exam Info -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-user"></use></svg>
+          학생 · 시험 기본 정보
+        </div>
+        <button class="chip" id="btnSample" type="button">예시 채우기</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>학생 이름</label>
+          <input id="fName" type="text" placeholder="예: 김서준">
+        </div>
+        <div class="field">
+          <label>학교명</label>
+          <input id="fSchool" type="text" placeholder="예: 길음중학교">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>학년</label>
+          <select id="fGrade">
+            <option value="초5">초5</option>
+            <option value="초6">초6</option>
+            <option value="중1">중1</option>
+            <option value="중2">중2</option>
+            <option value="중3">중3</option>
+            <option value="고1">고1</option>
+            <option value="고2">고2</option>
+            <option value="고3">고3</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>시험 시기</label>
+          <input id="fPeriod" type="text" placeholder="예: 2026년 2학기 기말고사">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>획득 점수</label>
+          <input id="fScore" type="number" min="0" max="200" placeholder="92">
+        </div>
+        <div class="field">
+          <label>만점</label>
+          <input id="fMaxScore" type="number" min="1" max="200" placeholder="100">
+        </div>
+        <div class="field">
+          <label>직전 대비</label>
+          <input id="fDelta" type="text" placeholder="예: +6점">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Area Breakdown -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-chart-bar"></use></svg>
+          영역별 성취도
+        </div>
+        <span class="card-note">맞은 수 / 전체 문항</span>
+      </div>
+      <div id="areaInputs"></div>
+    </div>
+
+    <!-- 4. Wrong Answer Notes -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>
+          핵심 오답노트
+        </div>
+        <span class="card-note" id="wrongCountNote">0건</span>
+      </div>
+      <div id="wrongList"></div>
+      <button class="btn-add" id="btnAddWrong" type="button">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        오답 문항 추가하기
+      </button>
+    </div>
+
+    <!-- 5. Coaching -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-bookmark"></use></svg>
+          보완할 점 &amp; 가벼운 코칭
+        </div>
+      </div>
+      <div class="field">
+        <label>상황별 코칭 프리셋 (눌러서 바로 적용)</label>
+        <div class="chip-row" id="presetRow">
+          <button class="chip" type="button" data-preset="grammar">어법 기본기 보완형</button>
+          <button class="chip" type="button" data-preset="writing">서술형 감점 관리형</button>
+          <button class="chip" type="button" data-preset="careless">실수 줄이기 집중형</button>
+          <button class="chip" type="button" data-preset="top">상위권 유지 심화형</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>앞으로 보완해야 할 점 (강사 학습 전략)</label>
+        <textarea id="fImprove" rows="3" placeholder="앞으로 2~4주간 학원에서 집중할 학습 포인트를 적어 주세요."></textarea>
+      </div>
+      <div class="field">
+        <label>가정 내 가벼운 코칭 (학부모님 한 줄 응원 가이드)</label>
+        <textarea id="fHomeCoach" rows="2" placeholder="가정에서 부담 없이 챙겨 주실 수 있는 격려나 루틴을 적어 주세요."></textarea>
+      </div>
+    </div>
+
+    <!-- 6. Academy Settings -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+          학원 · 강사 기본 설정
+        </div>
+        <span class="card-note">자동 유지</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>캠퍼스명</label>
+          <input id="fAcademy" type="text">
+        </div>
+        <div class="field">
+          <label>담당 강사</label>
+          <input id="fTeacher" type="text">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>연락처</label>
+          <input id="fPhone" type="text" placeholder="예: 02-0000-0000">
+        </div>
+        <div class="field">
+          <label>작성일</label>
+          <input id="fDate" type="text">
+        </div>
+      </div>
+      <div class="field">
+        <label>주소</label>
+        <input id="fAddress" type="text" placeholder="예: 서울시 ○○구 ○○로 00">
+      </div>
+    </div>
+
+    <!-- 7. Saved Student Reports -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-receipt"></use></svg>
+          저장된 학생 리포트
+        </div>
+        <span class="card-note" id="savedCountNote">0건</span>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: A4 1-PAGE PREVIEW PANE -->
+  <section class="pane hidden" id="previewPane">
+    <div class="preview-sticky">
+      <div class="preview-bar">
+        <label class="toggle-label" id="compactToggle">
+          <span class="switch" id="compactSwitch"></span>
+          1장 맞춤 압축
+        </label>
+        <div class="export-btns">
+          <button class="btn-export" id="btnPrint" type="button">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg>
+            PDF / 인쇄
+          </button>
+          <button class="btn-export primary" id="btnPng" type="button">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+            카톡용 이미지(PNG) 저장
+          </button>
+        </div>
+      </div>
+
+      <div class="paper-wrap">
+        <article class="paper" id="reportPaper">
+          <div class="paper-header">
+            <div>
+              <div class="paper-academy" id="pAcademy">파머스영어 길음캠퍼스</div>
+              <h1 class="paper-title">내신 시험 분석 및 코칭 리포트</h1>
+            </div>
+            <div class="paper-meta-right">
+              <div id="pDate">2026.12.18</div>
+              <div id="pTeacher">담당: 영어 전임강사</div>
+            </div>
+          </div>
+
+          <div class="student-strip">
+            <div>
+              <div class="s-cell-label">학생 이름</div>
+              <div class="s-cell-val" id="pName">김서준</div>
+            </div>
+            <div>
+              <div class="s-cell-label">학교 · 학년</div>
+              <div class="s-cell-val" id="pSchoolGrade">길음중학교 · 중2</div>
+            </div>
+            <div>
+              <div class="s-cell-label">시험 시기</div>
+              <div class="s-cell-val" id="pPeriod">2026년 2학기 기말고사</div>
+            </div>
+            <div>
+              <div class="s-cell-label">종합 성취</div>
+              <div class="s-cell-val" id="pLevel">우수 (상위권)</div>
+            </div>
+          </div>
+
+          <div class="paper-score-row">
+            <div class="score-box">
+              <div class="score-box-label">내신 시험 점수</div>
+              <div class="score-box-num" id="pScore">92 <span>/ 100점</span></div>
+              <div class="score-delta" id="pDelta">직전 시험 대비 +6점</div>
+            </div>
+            <div class="area-box">
+              <div class="p-sec-title">영역별 정답률</div>
+              <div id="pAreaBars"></div>
+            </div>
+          </div>
+
+          <div class="paper-section">
+            <div class="p-sec-title">
+              <span>핵심 오답노트</span>
+              <span style="font-size:11px;font-weight:500;color:#5A6270" id="pWrongSub"></span>
+            </div>
+            <table class="wrong-table">
+              <thead>
+                <tr>
+                  <th style="width:54px">문항</th>
+                  <th style="width:66px">영역</th>
+                  <th style="width:88px">오답 원인</th>
+                  <th>핵심 해설 및 다시 볼 포인트</th>
+                </tr>
+              </thead>
+              <tbody id="pWrongBody"></tbody>
+            </table>
+          </div>
+
+          <div class="coaching-grid">
+            <div class="coach-card">
+              <div class="p-sec-title">앞으로 보완할 점 · 학습 전략</div>
+              <div class="coach-body" id="pImprove"></div>
+            </div>
+            <div class="coach-card home">
+              <div class="p-sec-title" style="color:#143A2F">가정 내 가벼운 코칭</div>
+              <div class="coach-body" id="pHomeCoach"></div>
+            </div>
+          </div>
+
+          <div class="paper-footer">
+            <span id="pFooterLeft">파머스영어 길음캠퍼스 · 서울시 ○○구 ○○로 00</span>
+            <span id="pFooterRight">문의 02-0000-0000</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const CFG_KEY = 'pamus_academy_cfg_v1';
+  const IDX_KEY = 'pamus_reports_index_v1';
+  const ITEM_PREFIX = 'pamus_report_v1_';
+  const CUR_KEY = 'pamus_current_id_v1';
+
+  const AREAS = [
+    { key: 'vocab', label: '어휘' },
+    { key: 'grammar', label: '어법' },
+    { key: 'reading', label: '독해' },
+    { key: 'writing', label: '서술형' }
+  ];
+
+  const PRESETS = {
+    grammar: {
+      improve: '전반적인 독해 흐름 파악은 안정적이나 관계대명사·분사구문 등 핵심 어법 문항에서 감점이 있었습니다. 다음 내신 전까지 매주 1회 기출 어법 변형 문제 15문항씩 오답 근거를 말로 설명하는 훈련을 진행하겠습니다.',
+      home: '어법 오답은 한 번에 많이 풀기보다 틀린 문장 2~3개만 소리 내어 읽어보도록 가볍게 응원해 주세요.'
+    },
+    writing: {
+      improve: '객관식 정답률은 높으나 서술형 영작에서 시제·수일치 등 사소한 어형 변화로 부분 감점이 발생했습니다. 수업 중 조건 영작 체크리스트(동사 시제→수일치→관사)를 적용해 감점을 줄이겠습니다.',
+      home: '집에서 단어 시험을 볼 때 스펠링 끝부분(복수형 -s, 과거형 -ed)까지 정확히 썼는지 가볍게 칭찬하며 짚어 주세요.'
+    },
+    careless: {
+      improve: '개념 이해도는 충분하지만 지문 조건(‘일치하지 않는 것’ 등)을 빠르게 읽다 놓치는 단순 실수가 보였습니다. 문제 핵심어에 밑줄 긋는 습관과 마지막 5분 검산 루틴을 잡겠습니다.',
+      home: '시험지를 보며 틀린 개수보다 스스로 찾아낸 실수 문항을 칭찬해 주시면 검산 습관이 훨씬 빨리 자리 잡습니다.'
+    },
+    top: {
+      improve: '전 영역에서 탄탄한 기본기를 보여주었습니다. 1등급 고득점 유지를 위해 고난도 추론(빈칸·순서삽입) 지문의 패러프레이징 어휘 확장과 까다로운 변형 서술형 연습을 이어가겠습니다.',
+      home: '스스로 세운 학습 루틴이 잘 작동하고 있습니다. 시험 직후에는 결과보다 꾸준한 준비 과정을 충분히 격려해 주세요.'
+    }
+  };
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}.${m}.${day}`;
+  }
+
+  function defaultConfig() {
+    return {
+      academy: '파머스영어 길음캠퍼스',
+      teacher: '담당 강사',
+      phone: '02-0000-0000',
+      address: '서울시 ○○구 ○○로 00'
+    };
+  }
+
+  function sampleReport() {
+    return {
+      id: 'sample_' + Date.now(),
+      name: '김서준',
+      school: '길음중학교',
+      grade: '중2',
+      period: '2026년 2학기 기말고사',
+      score: 92,
+      maxScore: 100,
+      delta: '+6점',
+      date: todayStr(),
+      compact: false,
+      areas: {
+        vocab: { correct: 5, total: 5 },
+        grammar: { correct: 5, total: 7 },
+        reading: { correct: 10, total: 10 },
+        writing: { correct: 4, total: 5 }
+      },
+      wrongs: [
+        { num: '9번', area: '어법', reason: '개념 부족', note: '지각동사 목적격 보어 자리에서 원형부정사와 현재분사 구분 필요' },
+        { num: '14번', area: '어법', reason: '지문 오독', note: '부정어 도치 구문에서 주어-동사 수일치(was/were) 확인 누락' },
+        { num: '서술형 3', area: '서술형', reason: '서술형 감점', note: '핵심 단어는 맞췄으나 주절 시제(과거완료) 어형 변화 -1점 감점' }
+      ],
+      improve: PRESETS.grammar.improve,
+      homeCoach: PRESETS.grammar.home
+    };
+  }
+
+  function emptyReport() {
+    return {
+      id: 'rep_' + Date.now(),
+      name: '',
+      school: '',
+      grade: '중2',
+      period: '2026년 2학기 기말고사',
+      score: '',
+      maxScore: 100,
+      delta: '',
+      date: todayStr(),
+      compact: false,
+      areas: {
+        vocab: { correct: 0, total: 5 },
+        grammar: { correct: 0, total: 5 },
+        reading: { correct: 0, total: 10 },
+        writing: { correct: 0, total: 5 }
+      },
+      wrongs: [
+        { num: '', area: '어법', reason: '개념 부족', note: '' }
+      ],
+      improve: '',
+      homeCoach: ''
+    };
+  }
+
+  let cfg = defaultConfig();
+  try {
+    const rawCfg = localStorage.getItem(CFG_KEY);
+    if (rawCfg) cfg = Object.assign(cfg, JSON.parse(rawCfg));
+  } catch (e) {}
+
+  function getIndex() {
+    try {
+      const raw = localStorage.getItem(IDX_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveIndex(list) {
+    localStorage.setItem(IDX_KEY, JSON.stringify(list));
+  }
+  function loadReportById(id) {
+    try {
+      const raw = localStorage.getItem(ITEM_PREFIX + id);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  let currentId = localStorage.getItem(CUR_KEY);
+  let state = (currentId && loadReportById(currentId)) || sampleReport();
+  let photos = []; // session-only image previews
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Tabs on mobile
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      $('editPane').classList.toggle('hidden', tab !== 'edit');
+      $('previewPane').classList.toggle('hidden', tab !== 'preview');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Render area inputs
+  function renderAreaInputs() {
+    const wrap = $('areaInputs');
+    wrap.innerHTML = '';
+    AREAS.forEach(a => {
+      const row = document.createElement('div');
+      row.className = 'area-row';
+      const val = state.areas[a.key] || { correct: 0, total: 0 };
+      const pct = val.total > 0 ? Math.round((val.correct / val.total) * 100) : 0;
+      row.innerHTML = `
+        <div class="area-name">${a.label}</div>
+        <input type="number" min="0" max="100" data-area="${a.key}" data-part="correct" value="${val.correct}">
+        <div class="area-slash">/</div>
+        <input type="number" min="0" max="100" data-area="${a.key}" data-part="total" value="${val.total}">
+        <div class="area-pct" id="pct_${a.key}">${pct}%</div>
+      `;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const k = inp.dataset.area;
+        const p = inp.dataset.part;
+        const n = Math.max(0, Number(inp.value) || 0);
+        state.areas[k][p] = n;
+        const v = state.areas[k];
+        const pct = v.total > 0 ? Math.min(100, Math.round((v.correct / v.total) * 100)) : 0;
+        $('pct_' + k).textContent = pct + '%';
+        renderPreview();
+      });
+    });
+  }
+
+  // Render wrong list editor
+  function renderWrongInputs() {
+    const wrap = $('wrongList');
+    wrap.innerHTML = '';
+    $('wrongCountNote').textContent = `${state.wrongs.length}건`;
+    state.wrongs.forEach((w, idx) => {
+      const box = document.createElement('div');
+      box.className = 'wrong-item';
+      box.innerHTML = `
+        <div class="wrong-item-top">
+          <span class="num-badge">오답 #${idx + 1}</span>
+          <div style="display:flex;gap:4px">
+            <button class="icon-btn danger" type="button" data-del="${idx}" title="삭제">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+            </button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px">
+          <input type="text" placeholder="문항 (예: 9번)" value="${escapeAttr(w.num)}" data-idx="${idx}" data-field="num">
+          <select data-idx="${idx}" data-field="area">
+            ${['어휘','어법','독해','서술형','듣기·기타'].map(o => `<option value="${o}" ${w.area===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+          <select data-idx="${idx}" data-field="reason">
+            ${['개념 부족','어휘 혼동','지문 오독','서술형 감점','단순 실수'].map(o => `<option value="${o}" ${w.reason===o?'selected':''}>${o}</option>`).join('')}
+          </select>
+        </div>
+        <textarea rows="2" placeholder="핵심 해설 및 다시 풀기 포인트" data-idx="${idx}" data-field="note">${escapeHtml(w.note)}</textarea>
+      `;
+      wrap.appendChild(box);
+    });
+
+    wrap.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.del);
+        state.wrongs.splice(i, 1);
+        renderWrongInputs();
+        renderPreview();
+      });
+    });
+    wrap.querySelectorAll('[data-field]').forEach(el => {
+      const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(ev, () => {
+        const i = Number(el.dataset.idx);
+        const f = el.dataset.field;
+        state.wrongs[i][f] = el.value;
+        renderPreview();
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/"/g,'&quot;');
+  }
+
+  // Bind basic form fields
+  function syncFormFromState() {
+    $('fName').value = state.name || '';
+    $('fSchool').value = state.school || '';
+    $('fGrade').value = state.grade || '중2';
+    $('fPeriod').value = state.period || '';
+    $('fScore').value = state.score !== undefined ? state.score : '';
+    $('fMaxScore').value = state.maxScore || 100;
+    $('fDelta').value = state.delta || '';
+    $('fImprove').value = state.improve || '';
+    $('fHomeCoach').value = state.homeCoach || '';
+    $('fAcademy').value = cfg.academy;
+    $('fTeacher').value = cfg.teacher;
+    $('fPhone').value = cfg.phone;
+    $('fAddress').value = cfg.address || '';
+    $('fDate').value = state.date || todayStr();
+    $('compactSwitch').classList.toggle('on', !!state.compact);
+    renderAreaInputs();
+    renderWrongInputs();
+    renderPreview();
+  }
+
+  function bindField(id, target, key, isCfg) {
+    const el = $(id);
+    const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      if (isCfg) {
+        cfg[key] = el.value;
+        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      } else {
+        state[key] = el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value;
+      }
+      renderPreview();
+    });
+  }
+  bindField('fName', state, 'name');
+  bindField('fSchool', state, 'school');
+  bindField('fGrade', state, 'grade');
+  bindField('fPeriod', state, 'period');
+  bindField('fScore', state, 'score');
+  bindField('fMaxScore', state, 'maxScore');
+  bindField('fDelta', state, 'delta');
+  bindField('fImprove', state, 'improve');
+  bindField('fHomeCoach', state, 'homeCoach');
+  bindField('fDate', state, 'date');
+  bindField('fAcademy', cfg, 'academy', true);
+  bindField('fTeacher', cfg, 'teacher', true);
+  bindField('fPhone', cfg, 'phone', true);
+  bindField('fAddress', cfg, 'address', true);
+
+  // Presets
+  $('presetRow').querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      state.improve = p.improve;
+      state.homeCoach = p.home;
+      $('fImprove').value = p.improve;
+      $('fHomeCoach').value = p.home;
+      renderPreview();
+      showToast('코칭 초안을 넣었어요');
+    });
+  });
+
+  // Add wrong note
+  $('btnAddWrong').addEventListener('click', () => {
+    state.wrongs.push({ num: '', area: '어법', reason: '개념 부족', note: '' });
+    renderWrongInputs();
+    renderPreview();
+  });
+
+  // Compact toggle
+  $('compactToggle').addEventListener('click', () => {
+    state.compact = !state.compact;
+    $('compactSwitch').classList.toggle('on', state.compact);
+    renderPreview();
+  });
+
+  // Photos
+  $('photoInput').addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        photos.push({ name: file.name, url: ev.target.result });
+        renderPhotos();
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  });
+
+  function renderPhotos() {
+    $('photoCountNote').textContent = `${photos.length}장 첨부`;
+    const strip = $('thumbStrip');
+    strip.innerHTML = '';
+    photos.forEach((p, idx) => {
+      const item = document.createElement('div');
+      item.className = 'thumb-item';
+      item.innerHTML = `<img src="${p.url}" alt=""><button class="thumb-del" type="button">×</button>`;
+      item.querySelector('img').addEventListener('click', () => {
+        $('viewerImg').src = p.url;
+        $('viewerCaption').textContent = `${idx + 1}번째 시험지 (${p.name})`;
+        $('photoViewer').style.display = 'block';
+      });
+      item.querySelector('.thumb-del').addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        photos.splice(idx, 1);
+        if (photos.length === 0) $('photoViewer').style.display = 'none';
+        renderPhotos();
+      });
+      strip.appendChild(item);
+    });
+  }
+  $('btnCloseViewer').addEventListener('click', () => {
+    $('photoViewer').style.display = 'none';
+  });
+
+  // Preview rendering
+  function computeLevel(score, maxScore) {
+    const s = Number(score);
+    const m = Number(maxScore) || 100;
+    if (!score && score !== 0) return '-';
+    const r = (s / m) * 100;
+    if (r >= 90) return '우수 (상위권)';
+    if (r >= 80) return '양호 (안정권)';
+    if (r >= 70) return '보통 (보완 필요)';
+    return '기초 다지기 집중';
+  }
+
+  function renderPreview() {
+    const paper = $('reportPaper');
+    paper.classList.toggle('compact', !!state.compact);
+    $('pAcademy').textContent = cfg.academy || '파머스영어 길음캠퍼스';
+    $('pDate').textContent = state.date || todayStr();
+    $('pTeacher').textContent = `담당: ${cfg.teacher || '영어 전임강사'}`;
+    $('pName').textContent = state.name || '학생 이름';
+    $('pSchoolGrade').textContent = [state.school || '학교명', state.grade || ''].filter(Boolean).join(' · ');
+    $('pPeriod').textContent = state.period || '시험 시기';
+    $('pLevel').textContent = computeLevel(state.score, state.maxScore);
+
+    const sc = state.score === '' ? '-' : state.score;
+    const mx = state.maxScore || 100;
+    $('pScore').innerHTML = `${sc} <span>/ ${mx}점</span>`;
+    $('pDelta').textContent = state.delta ? `직전 시험 대비 ${state.delta}` : '꾸준한 성장 응원합니다';
+
+    // Area bars
+    const barWrap = $('pAreaBars');
+    barWrap.innerHTML = '';
+    AREAS.forEach(a => {
+      const v = state.areas[a.key] || { correct: 0, total: 0 };
+      const pct = v.total > 0 ? Math.min(100, Math.round((v.correct / v.total) * 100)) : 0;
+      const r = document.createElement('div');
+      r.className = 'p-bar-row';
+      r.innerHTML = `
+        <div style="font-weight:700">${a.label}</div>
+        <div class="p-bar-track"><div class="p-bar-fill" style="width:${pct}%"></div></div>
+        <div class="p-bar-val">${v.correct}/${v.total} (${pct}%)</div>
+      `;
+      barWrap.appendChild(r);
+    });
+
+    // Wrong table
+    const tbody = $('pWrongBody');
+    tbody.innerHTML = '';
+    const activeWrongs = state.wrongs.filter(w => w.num || w.note);
+    $('pWrongSub').textContent = activeWrongs.length ? `총 ${activeWrongs.length}문항 선별` : '오답 문항을 입력해 주세요';
+    if (activeWrongs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#5A6270;padding:14px">입력된 오답 문항이 없습니다.</td></tr>`;
+    } else {
+      activeWrongs.forEach(w => {
+        const cls = w.reason === '개념 부족' ? 'danger' : (w.reason === '단순 실수' ? 'warn' : '');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:700">${escapeHtml(w.num || '-')}</td>
+          <td>${escapeHtml(w.area)}</td>
+          <td><span class="tag-pill ${cls}">${escapeHtml(w.reason)}</span></td>
+          <td>${escapeHtml(w.note || '-')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    $('pImprove').textContent = state.improve || '앞으로의 학습 보완 포인트를 입력해 주세요.';
+    $('pHomeCoach').textContent = state.homeCoach || '가정에서 가볍게 응원해 주실 내용을 입력해 주세요.';
+    $('pFooterLeft').textContent = `${cfg.academy || '파머스영어'} · ${cfg.address || ''}`;
+    $('pFooterRight').textContent = `문의 ${cfg.phone || ''}`;
+  }
+
+  // Save / Load student list
+  function renderSavedList() {
+    const list = getIndex();
+    $('savedCountNote').textContent = `${list.length}건`;
+    const wrap = $('savedList');
+    wrap.innerHTML = '';
+    if (list.length === 0) {
+      wrap.innerHTML = `<div class="card-note">아직 저장된 리포트가 없어요. 상단 '저장'을 누르면 여기에 쌓입니다.</div>`;
+      return;
+    }
+    list.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'saved-row';
+      row.innerHTML = `
+        <div class="saved-info">
+          <div class="saved-name">${escapeHtml(item.name || '이름 없음')} (${escapeHtml(item.grade)})</div>
+          <div class="saved-meta">${escapeHtml(item.school)} · ${escapeHtml(item.period)} · ${item.score !== '' ? item.score + '점' : '-'}</div>
+        </div>
+        <div class="saved-btns">
+          <button class="chip" type="button" data-load="${item.id}">불러오기</button>
+          <button class="icon-btn danger" type="button" data-remove="${item.id}">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+          </button>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-load]').forEach(b => {
+      b.addEventListener('click', () => {
+        const rep = loadReportById(b.dataset.load);
+        if (rep) {
+          state = rep;
+          localStorage.setItem(CUR_KEY, state.id);
+          syncFormFromState();
+          showToast(`${state.name || '학생'} 리포트를 불러왔어요`);
+        }
+      });
+    });
+    wrap.querySelectorAll('[data-remove]').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.remove;
+        localStorage.removeItem(ITEM_PREFIX + id);
+        const next = getIndex().filter(x => x.id !== id);
+        saveIndex(next);
+        renderSavedList();
+        showToast('삭제했어요');
+      });
+    });
+  }
+
+  $('btnSaveReport').addEventListener('click', () => {
+    if (!state.id || state.id.startsWith('sample_')) {
+      state.id = 'rep_' + Date.now();
+    }
+    localStorage.setItem(ITEM_PREFIX + state.id, JSON.stringify(state));
+    localStorage.setItem(CUR_KEY, state.id);
+    const list = getIndex().filter(x => x.id !== state.id);
+    list.unshift({
+      id: state.id,
+      name: state.name || '이름 없음',
+      school: state.school || '',
+      grade: state.grade || '',
+      period: state.period || '',
+      score: state.score
+    });
+    saveIndex(list.slice(0, 40));
+    renderSavedList();
+    showToast('리포트를 저장했어요');
+  });
+
+  $('btnNew').addEventListener('click', () => {
+    state = emptyReport();
+    syncFormFromState();
+    showToast('새 학생 리포트를 열었어요');
+  });
+
+  $('btnSample').addEventListener('click', () => {
+    state = sampleReport();
+    syncFormFromState();
+    showToast('예시 데이터를 채웠어요');
+  });
+
+  $('btnPrint').addEventListener('click', () => {
+    window.print();
+  });
+
+  // High-res PNG export via Canvas (works 100% offline in mini-app)
+  $('btnPng').addEventListener('click', () => {
+    try {
+      const W = 1240;
+      const H = 1754; // A4 150dpi
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // White paper
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 72;
+      let y = 76;
+
+      // Top academy & title
+      ctx.fillStyle = '#1E6B52';
+      ctx.font = 'bold 24px Pretendard, sans-serif';
+      ctx.fillText(cfg.academy || '파머스영어 길음캠퍼스', pad, y);
+
+      ctx.fillStyle = '#5A6270';
+      ctx.font = '22px Pretendard, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${state.date || todayStr()}  |  담당: ${cfg.teacher || '영어 전임강사'}`, W - pad, y);
+      ctx.textAlign = 'left';
+
+      y += 48;
+      ctx.fillStyle = '#162B49';
+      ctx.font = '800 44px Pretendard, sans-serif';
+      ctx.fillText('내신 시험 분석 및 코칭 리포트', pad, y);
+
+      y += 28;
+      ctx.fillStyle = '#162B49';
+      ctx.fillRect(pad, y, W - pad * 2, 4);
+
+      // Student info strip
+      y += 26;
+      roundRect(ctx, pad, y, W - pad * 2, 108, 18, '#F5F7FA');
+      const cols = [
+        ['학생 이름', state.name || '-'],
+        ['학교 · 학년', [state.school || '-', state.grade || ''].filter(Boolean).join(' · ')],
+        ['시험 시기', state.period || '-'],
+        ['종합 성취', computeLevel(state.score, state.maxScore)]
+      ];
+      const cw = (W - pad * 2) / 4;
+      cols.forEach((c, i) => {
+        const cx = pad + 26 + cw * i;
+        ctx.fillStyle = '#5A6270';
+        ctx.font = '600 20px Pretendard, sans-serif';
+        ctx.fillText(c[0], cx, y + 40);
+        ctx.fillStyle = '#14181F';
+        ctx.font = 'bold 26px Pretendard, sans-serif';
+        ctx.fillText(c[1], cx, y + 80);
+      });
+
+      // Score + Area row
+      y += 134;
+      const scoreW = 310;
+      roundRect(ctx, pad, y, scoreW, 236, 20, '#162B49');
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.font = '600 21px Pretendard, sans-serif';
+      ctx.fillText('내신 시험 점수', pad + 28, y + 48);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 66px Pretendard, sans-serif';
+      const scText = String(state.score === '' ? '-' : state.score);
+      ctx.fillText(scText, pad + 28, y + 130);
+      const scMeasure = ctx.measureText(scText).width;
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '600 28px Pretendard, sans-serif';
+      ctx.fillText(` / ${state.maxScore || 100}점`, pad + 34 + scMeasure, y + 130);
+      ctx.fillStyle = '#6EE7B7';
+      ctx.font = 'bold 22px Pretendard, sans-serif';
+      ctx.fillText(state.delta ? `직전 시험 대비 ${state.delta}` : '꾸준한 성장을 응원합니다', pad + 28, y + 190);
+
+      const areaX = pad + scoreW + 24;
+      const areaW = W - pad - areaX;
+      roundRect(ctx, areaX, y, areaW, 236, 20, '#F5F7FA');
+      ctx.fillStyle = '#162B49';
+      ctx.font = 'bold 24px Pretendard, sans-serif';
+      ctx.fillText('영역별 정답률', areaX + 28, y + 44);
+
+      AREAS.forEach((a, idx) => {
+        const v = state.areas[a.key] || { correct: 0, total: 0 };
+        const pct = v.total > 0 ? Math.min(100, Math.round((v.correct / v.total) * 100)) : 0;
+        const ry = y + 84 + idx * 38;
+        ctx.fillStyle = '#14181F';
+        ctx.font = 'bold 22px Pretendard, sans-serif';
+        ctx.fillText(a.label, areaX + 28, ry);
+
+        const bx = areaX + 118;
+        const bw = areaW - 280;
+        roundRect(ctx, bx, ry - 15, bw, 14, 7, '#E2E8F0');
+        if (pct > 0) {
+          roundRect(ctx, bx, ry - 15, Math.max(14, (bw * pct) / 100), 14, 7, '#1E6B52');
+        }
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 21px Pretendard, sans-serif';
+        ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, areaX + areaW - 28, ry);
+        ctx.textAlign = 'left';
+      });
+
+      // Wrong notes section
+      y += 276;
+      ctx.fillStyle = '#162B49';
+      ctx.font = 'bold 26px Pretendard, sans-serif';
+      ctx.fillText('핵심 오답노트', pad, y);
+      y += 18;
+      roundRect(ctx, pad, y, W - pad * 2, 48, 10, '#F5F7FA');
+      ctx.fillStyle = '#5A6270';
+      ctx.font = 'bold 20px Pretendard, sans-serif';
+      ctx.fillText('문항', pad + 18, y + 31);
+      ctx.fillText('영역', pad + 130, y + 31);
+      ctx.fillText('오답 원인', pad + 240, y + 31);
+      ctx.fillText('핵심 해설 및 다시 볼 포인트', pad + 400, y + 31);
+      y += 54;
+
+      const activeWrongs = state.wrongs.filter(w => w.num || w.note).slice(0, 7);
+      if (activeWrongs.length === 0) {
+        ctx.fillStyle = '#5A6270';
+        ctx.font = '21px Pretendard, sans-serif';
+        ctx.fillText('입력된 오답 문항이 없습니다.', pad + 18, y + 36);
+        y += 64;
+      } else {
+        activeWrongs.forEach(w => {
+          const lines = wrapText(ctx, w.note || '-', W - pad * 2 - 420, 21);
+          const rowH = Math.max(54, lines.length * 30 + 22);
+          ctx.fillStyle = '#14181F';
+          ctx.font = 'bold 21px Pretendard, sans-serif';
+          ctx.fillText(w.num || '-', pad + 18, y + 32);
+          ctx.font = '21px Pretendard, sans-serif';
+          ctx.fillText(w.area || '-', pad + 130, y + 32);
+          ctx.fillStyle = '#1E6B52';
+          ctx.font = 'bold 20px Pretendard, sans-serif';
+          ctx.fillText(w.reason || '-', pad + 240, y + 32);
+          ctx.fillStyle = '#14181F';
+          ctx.font = '21px Pretendard, sans-serif';
+          lines.forEach((ln, li) => {
+            ctx.fillText(ln, pad + 400, y + 32 + li * 30);
+          });
+          y += rowH;
+          ctx.fillStyle = '#EDF2F7';
+          ctx.fillRect(pad, y, W - pad * 2, 2);
+        });
+      }
+
+      // Coaching boxes (fixed near bottom above footer)
+      const coachY = Math.max(y + 28, H - 430);
+      const boxH = 290;
+      const leftW = Math.round((W - pad * 2 - 24) * 0.56);
+      const rightW = W - pad * 2 - 24 - leftW;
+
+      roundRect(ctx, pad, coachY, leftW, boxH, 20, '#F5F7FA');
+      ctx.fillStyle = '#162B49';
+      ctx.font = 'bold 24px Pretendard, sans-serif';
+      ctx.fillText('앞으로 보완할 점 · 학습 전략', pad + 26, coachY + 44);
+      ctx.fillStyle = '#14181F';
+      ctx.font = '21px Pretendard, sans-serif';
+      wrapText(ctx, state.improve || '-', leftW - 52, 21).slice(0, 6).forEach((ln, i) => {
+        ctx.fillText(ln, pad + 26, coachY + 88 + i * 32);
+      });
+
+      const rx = pad + leftW + 24;
+      roundRect(ctx, rx, coachY, rightW, boxH, 20, '#EDF7F2');
+      ctx.fillStyle = '#143A2F';
+      ctx.font = 'bold 24px Pretendard, sans-serif';
+      ctx.fillText('가정 내 가벼운 코칭', rx + 26, coachY + 44);
+      ctx.fillStyle = '#14181F';
+      ctx.font = '21px Pretendard, sans-serif';
+      wrapText(ctx, state.homeCoach || '-', rightW - 52, 21).slice(0, 6).forEach((ln, i) => {
+        ctx.fillText(ln, rx + 26, coachY + 88 + i * 32);
+      });
+
+      // Footer
+      const fy = H - 64;
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(pad, fy - 34, W - pad * 2, 2);
+      ctx.fillStyle = '#5A6270';
+      ctx.font = '20px Pretendard, sans-serif';
+      ctx.fillText(`${cfg.academy || '파머스영어'} · ${cfg.address || ''}`, pad, fy);
+      ctx.textAlign = 'right';
+      ctx.fillText(`문의 ${cfg.phone || ''}`, W - pad, fy);
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = (state.name || '학생').replace(/[^a-zA-Z0-9가-힣_-]/g, '');
+      a.download = `파머스영어_내신리포트_${safeName}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('카톡 발송용 PNG 이미지를 저장했어요');
+    } catch (err) {
+      showToast('이미지 생성 중 오류가 났어요');
+    }
+  });
+
+  function roundRect(ctx, x, y, w, h, r, fill) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function wrapText(ctx, text, maxW, fontSize) {
+    const out = [];
+    String(text || '').split('\n').forEach(para => {
+      let line = '';
+      for (const ch of para) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) {
+          out.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) out.push(line);
+    });
+    return out;
+  }
+
+  // Standalone web build: prompt: links are handled only inside the Pickle app.
+  const aiHelperLink = document.querySelector('.ai-helper-link');
+  if (aiHelperLink) {
+    aiHelperLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      showToast('Pickle 앱에서 열면 오비에게 시험지 사진 분석을 맡길 수 있어요');
+    });
+  }
+
+  // Init
+  syncFormFromState();
+  renderSavedList();
+})();
+</script>
+</body>
+</html>
