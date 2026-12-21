@@ -211,6 +211,7 @@
       gap: 24px;
     }
     .pane { display: block !important; }
+    #previewPane { align-self: stretch; }
   }
   .pane.hidden { display: none; }
 
@@ -3014,7 +3015,7 @@
 
     y += boxH + 26;
     drawCoachRow(ctx, d, y, 'magazine');
-    y += 330 + 26;
+    y += 28 + 330 + 32;
     y = drawWrongs(ctx, d, y, 'magazine');
     drawReportFooter(ctx, d, 'magazine');
   }
