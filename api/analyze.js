@@ -9,7 +9,9 @@
  * 둘 다 없으면 400 NO_API_KEY 안내 JSON을 반환합니다.
  */
 
-const MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+const MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
+// Gemini 2.5 계열만 thinkingBudget: 0(사고 토큰 끄기)을 허용합니다. 3.x 이상에 보내면 400 INVALID_ARGUMENT가 납니다.
+const SUPPORTS_THINKING_BUDGET_ZERO = /^gemini-2\.5/i.test(MODEL);
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGES = 5;
 // Vercel Functions 요청 본문 한도는 4.5MB입니다. JSON·여유분을 남기고 base64 문자 수를 제한합니다.
@@ -363,8 +365,9 @@ module.exports = async function handler(req, res) {
         responseMimeType: 'application/json',
         responseSchema: REPORT_SCHEMA,
         mediaResolution: 'MEDIA_RESOLUTION_HIGH',
-        // Gemini 2.5 Flash의 내부 사고 토큰을 끄고 구조화된 JSON 추출에 집중해 응답을 빠르게 합니다.
-        thinkingConfig: { thinkingBudget: 0 }
+        // Gemini 2.5 계열은 내부 사고 토큰을 끄고 구조화된 JSON 추출에 집중해 응답을 빠르게 합니다.
+        // Gemini 3.x 이상은 thinkingBudget: 0을 거부하므로 thinkingConfig를 보내지 않습니다.
+        ...(SUPPORTS_THINKING_BUDGET_ZERO ? { thinkingConfig: { thinkingBudget: 0 } } : {})
       }
     };
 

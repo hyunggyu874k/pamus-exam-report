@@ -73,7 +73,7 @@ pamus-exam-report/
   - 요청 예: `{ "images": ["data:image/jpeg;base64,...", ...], "apiKey": "AIza..." }` (사진 최대 5장, `apiKey`는 선택)
   - `GET /api/analyze`는 함수 상태 확인용 JSON(`ok`, `model`, `hasServerKey` 등)을 반환합니다.
 - **API 키 우선순위**: Vercel 환경변수 `GEMINI_API_KEY` → 요청 본문의 `apiKey`(앱에서 입력한 BYOK 키). 둘 다 없으면 `400` `{"ok":false,"code":"NO_API_KEY","error":"API 키를 설정해 주세요."}`를 반환합니다.
-- **모델**: 기본 `gemini-2.5-flash` (환경변수 `GEMINI_MODEL`로 변경 가능)
+- **모델**: 기본 `gemini-3.5-flash-lite` (환경변수 `GEMINI_MODEL`로 변경 가능 · Gemini 2.5 계열은 `thinkingBudget: 0` 자동 적용)
 - **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`
 - **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축해 요청 본문이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
