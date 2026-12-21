@@ -79,10 +79,25 @@ const REPORT_SCHEMA = {
       }
     },
     improve: { type: 'STRING', description: '앞으로 보완할 점 · 학습 전략 (한국어 3~4문장)' },
-    homeCoach: { type: 'STRING', description: '가정 내 가벼운 코칭 (한국어 1~2문장)' }
+    homeCoach: { type: 'STRING', description: '가정 내 가벼운 코칭 (한국어 1~2문장)' },
+    examTrend: { type: 'STRING', description: '이번 학교 시험의 출제 경향과 난이도 분석 (한국어 2~3문장, 90~170자)' },
+    strengths: { type: 'STRING', description: '이번 시험에서 잘한 점 · 학생의 강점 칭찬 (한국어 2문장, 60~120자)' },
+    roadmap: {
+      type: 'ARRAY',
+      description: '다음 내신까지 3단계 학습 로드맵 (정확히 3개)',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          step: { type: 'STRING', description: '단계명. 예: 1단계 · 기초 다지기' },
+          detail: { type: 'STRING', description: '이 단계에서 할 학습 내용 (한국어 1문장, 30~60자)' }
+        },
+        required: ['step', 'detail'],
+        propertyOrdering: ['step', 'detail']
+      }
+    }
   },
-  required: ['name', 'school', 'grade', 'period', 'score', 'maxScore', 'delta', 'areas', 'wrongs', 'improve', 'homeCoach'],
-  propertyOrdering: ['name', 'school', 'grade', 'period', 'score', 'maxScore', 'delta', 'areas', 'wrongs', 'improve', 'homeCoach']
+  required: ['name', 'school', 'grade', 'period', 'score', 'maxScore', 'delta', 'areas', 'wrongs', 'improve', 'homeCoach', 'examTrend', 'strengths', 'roadmap'],
+  propertyOrdering: ['name', 'school', 'grade', 'period', 'score', 'maxScore', 'delta', 'areas', 'wrongs', 'improve', 'homeCoach', 'examTrend', 'strengths', 'roadmap']
 };
 
 const PROMPT = `당신은 한국 학원의 영어 내신 분석 담당 교사입니다. 첨부한 시험지 사진(여러 장일 수 있음)을 꼼꼼히 읽고, 학부모님께 발송할 1장 내신 분석·코칭 리포트 JSON을 작성하세요.
@@ -103,6 +118,9 @@ const PROMPT = `당신은 한국 학원의 영어 내신 분석 담당 교사입
   · note: 왜 틀렸는지 + 다시 볼 핵심 포인트를 한국어 1문장(35~70자)로 구체적으로
 - improve: 앞으로 2~4주간 학원에서 집중할 학습 전략. 담당 강사가 학부모님께 설명하는 담백한 존댓말로 3~4문장(220~340자).
 - homeCoach: 가정에서 부담 없이 해 주실 수 있는 격려·루틴 조언. 따뜻한 존댓말 1~2문장(80~140자).
+- examTrend: 이번 학교 시험 자체의 출제 경향과 난이도 분석. 사진에서 확인되는 문항 구성(지문 길이, 추론·어법 비중, 서술형 출제 방식, 체감 난이도 등)을 근거로 "이번 ○○중 시험은 ~했습니다"처럼 학교 시험을 정확히 꿰뚫고 있음을 보여 주는 담백한 존댓말 2~3문장(90~170자). 사진으로 확인할 수 없는 내용은 단정하지 말고 확인된 범위에서 적습니다.
+- strengths: 이번 시험에서 학생이 잘한 점과 강점 칭찬. 영역별 정답률·맞은 문항 등 확인된 근거를 바탕으로 2문장(60~120자), 따뜻한 존댓말로 적습니다.
+- roadmap: 다음 내신까지의 3단계 학습 로드맵. 정확히 3개를 만들고, step은 "1단계 · 기초 다지기", "2단계 · 유형 변형", "3단계 · 실전 모의" 형식의 단계명으로, detail은 이번 시험의 약점을 보완할 구체적인 학습 행동을 한국어 1문장(30~60자)으로 적습니다.
 - delta: 직전 시험 대비 점수 변화가 사진에 보이면 "+6점"처럼 적고, 없으면 ""로 둡니다.
 - 반드시 정해진 JSON 스키마만 정확히 출력하세요. 마크다운이나 설명 문장을 덧붙이지 마세요.`;
 
@@ -279,6 +297,22 @@ function normalizeReport(raw) {
     homeCoach = '틀린 문항을 함께 살펴보며 스스로 고쳐 본 과정을 충분히 칭찬해 주세요.';
   }
 
+  // 새 3블록: 출제 경향·강점 칭찬·3단계 학습 로드맵 (없으면 빈 값 → 앱에서 해당 블록 숨김)
+  const examTrend = cleanText(src.examTrend, 600);
+  const strengths = cleanText(src.strengths, 600);
+  const roadmap = Array.isArray(src.roadmap)
+    ? src.roadmap
+        .slice(0, 3)
+        .map((item) => {
+          const o = item && typeof item === 'object' ? item : {};
+          return {
+            step: cleanText(o.step, 60),
+            detail: cleanText(o.detail, 240)
+          };
+        })
+        .filter((it) => it.step || it.detail)
+    : [];
+
   return {
     name: cleanText(src.name, 80),
     school: cleanText(src.school, 80),
@@ -290,7 +324,10 @@ function normalizeReport(raw) {
     areas,
     wrongs,
     improve,
-    homeCoach
+    homeCoach,
+    examTrend,
+    strengths,
+    roadmap
   };
 }
 

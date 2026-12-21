@@ -702,6 +702,36 @@
     gap: 6px;
   }
 
+  /* Roadmap step inputs */
+  .roadmap-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .roadmap-item:last-child { margin-bottom: 0; }
+  .roadmap-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 9px;
+  }
+  .roadmap-fields {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+  }
+  .roadmap-fields input { font-size: 13px; padding: 9px 11px; }
+
   /* Preset chips */
   .chip-row {
     display: flex;
@@ -1039,6 +1069,76 @@
   .tag-pill.warn { background: #FEF3C7; color: #92400E; }
   .tag-pill.danger { background: #FEE2E2; color: #991B1B; }
 
+  /* 시험 출제 경향 & 강점 칭찬 카드 */
+  .paper-insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .paper.compact .paper-insight-grid { gap: 8px; margin-top: 10px; }
+  .paper-insight-grid[hidden], .insight-card[hidden], .roadmap-section[hidden] { display: none !important; }
+  .paper-insight-grid.single { grid-template-columns: 1fr; }
+  .insight-card {
+    background: var(--paper-fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--rpt-primary);
+  }
+  .insight-card.strengths {
+    background: var(--rpt-tint);
+    border-left-color: var(--rpt-primary-2);
+  }
+  .insight-card .p-sec-title { font-size: 12.5px; margin-bottom: 6px; }
+  .insight-body {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--paper-text);
+    white-space: pre-line;
+  }
+  .paper.compact .insight-card { padding: 9px 11px; }
+  .paper.compact .insight-body { font-size: 11.5px; line-height: 1.42; }
+
+  /* 다음 내신까지 3단계 학습 로드맵 */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .roadmap-step {
+    background: var(--paper-fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    border-top: 3px solid var(--rpt-primary);
+  }
+  .roadmap-step:nth-child(2) { border-top-color: var(--rpt-primary-2); }
+  .rs-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--rpt-primary);
+    margin-bottom: 4px;
+  }
+  .rs-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--rpt-primary);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .roadmap-step:nth-child(2) .rs-num { background: var(--rpt-primary-2); }
+  .rs-detail { font-size: 12px; line-height: 1.45; color: var(--paper-text); }
+  .paper.compact .roadmap-step { padding: 8px 10px; }
+  .paper.compact .rs-detail { font-size: 11.5px; line-height: 1.4; }
+
   .coaching-grid {
     display: grid;
     grid-template-columns: 1.25fr 1fr;
@@ -1047,6 +1147,7 @@
   }
   @media (max-width: 560px) {
     .coaching-grid { grid-template-columns: 1fr; }
+    .paper-insight-grid, .roadmap-grid { grid-template-columns: 1fr; }
   }
   .coach-card {
     background: var(--paper-fill);
@@ -1153,6 +1254,31 @@
     background: var(--rpt-tint);
     border-top-color: var(--rpt-primary-2);
   }
+  .paper[data-design="classic"] .paper-insight-grid { gap: 0; margin-top: 16px; }
+  .paper.compact[data-design="classic"] .paper-insight-grid { margin-top: 10px; }
+  .paper[data-design="classic"] .insight-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid var(--rpt-primary);
+    border-left: 1px solid #CBD5E1;
+    border-radius: 0;
+  }
+  .paper[data-design="classic"] .insight-card.strengths {
+    background: var(--rpt-tint);
+    border-top-color: var(--rpt-primary-2);
+  }
+  .paper[data-design="classic"] .paper-insight-grid:not(.single) .insight-card.strengths { margin-left: -1px; }
+  .paper[data-design="classic"] .roadmap-grid { gap: 0; }
+  .paper[data-design="classic"] .roadmap-step {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid var(--rpt-primary);
+    border-radius: 0;
+    padding: 9px 12px;
+  }
+  .paper[data-design="classic"] .roadmap-step + .roadmap-step { margin-left: -1px; }
+  .paper[data-design="classic"] .roadmap-step:nth-child(2) { border-top-color: var(--rpt-primary); }
+  .paper[data-design="classic"] .rs-num { border-radius: 3px; }
   .paper[data-design="classic"] .paper-footer { border-top: 2px solid var(--rpt-primary); }
 
   /* Report design type 3: Magazine coaching */
@@ -1209,8 +1335,23 @@
   .paper[data-design="magazine"] .score-delta { color: var(--rpt-primary-2); }
   .paper[data-design="magazine"] .area-box { background: var(--rpt-tint); border-radius: 16px; }
   .paper[data-design="magazine"] .p-bar-track { background: #FFFFFF; }
-  .paper[data-design="magazine"] .coaching-grid {
+  .paper[data-design="magazine"] .paper-insight-grid {
     order: 4;
+    margin: 0 28px;
+    gap: 12px;
+  }
+  .paper[data-design="magazine"] .insight-card {
+    border-radius: 16px;
+    border-left: 5px solid var(--rpt-primary);
+    padding: 14px 16px;
+    background: var(--rpt-tint);
+  }
+  .paper[data-design="magazine"] .insight-card.strengths {
+    background: var(--rpt-tint-2);
+    border-left-color: var(--rpt-primary-2);
+  }
+  .paper[data-design="magazine"] .coaching-grid {
+    order: 5;
     margin: 0 28px;
     gap: 12px;
   }
@@ -1225,8 +1366,20 @@
     border-left-color: var(--rpt-primary-2);
   }
   .paper[data-design="magazine"] .paper-section {
-    order: 5;
+    order: 6;
     margin: 0 28px;
+  }
+  .paper[data-design="magazine"] .roadmap-section { order: 7; }
+  .paper[data-design="magazine"] .roadmap-step {
+    border-top: none;
+    border-radius: 14px;
+    background: var(--rpt-tint);
+    border-left: 5px solid var(--rpt-primary);
+  }
+  .paper[data-design="magazine"] .roadmap-step:nth-child(2) {
+    border-top-color: transparent;
+    border-left-color: var(--rpt-primary-2);
+    background: var(--rpt-tint-2);
   }
   .paper[data-design="magazine"] .wrong-table th {
     background: var(--rpt-tint);
@@ -1234,14 +1387,16 @@
   }
   .paper[data-design="magazine"] .wrong-table td { border-bottom: 1px solid var(--rpt-tint-2); }
   .paper[data-design="magazine"] .paper-footer {
-    order: 6;
+    order: 8;
     margin: 0 28px;
     border-top: 1px solid var(--rpt-tint-2);
   }
   .paper.compact[data-design="magazine"] .student-strip,
   .paper.compact[data-design="magazine"] .paper-score-row,
+  .paper.compact[data-design="magazine"] .paper-insight-grid,
   .paper.compact[data-design="magazine"] .coaching-grid,
   .paper.compact[data-design="magazine"] .paper-section,
+  .paper.compact[data-design="magazine"] .roadmap-section,
   .paper.compact[data-design="magazine"] .paper-footer { margin-left: 22px; margin-right: 22px; }
 
   .toast {
@@ -1281,6 +1436,7 @@
       width: 100% !important;
       padding: 0 !important;
     }
+    .insight-card, .roadmap-step, .coach-card, .wrong-table tr { break-inside: avoid; }
   }
 </style>
 </head>
@@ -1443,7 +1599,7 @@
             <span id="keyBtnLabel">API 키 설정</span>
           </button>
         </div>
-        <div class="ai-hint" id="aiHint">시험지 사진을 최대 5장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·코칭 초안을 자동으로 채워 드립니다.</div>
+        <div class="ai-hint" id="aiHint">시험지 사진을 최대 5장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 자동으로 채워 드립니다.</div>
         <div class="ai-key-notice" id="aiKeyNotice">
           <span>처음 한 번만 Gemini API 키를 입력하면 바로 쓸 수 있어요.</span>
           <button type="button" id="btnNoticeKey">키 입력</button>
@@ -1556,7 +1712,30 @@
       </button>
     </div>
 
-    <!-- 5. Coaching -->
+    <!-- 5. Exam Trend / Strengths / Roadmap -->
+    <div class="card" id="insightCard">
+      <div class="card-head">
+        <div class="card-title">
+          <span aria-hidden="true">📊</span>
+          시험 총평 · 강점 · 학습 로드맵
+        </div>
+        <span class="card-note">비워 두면 해당 블록은 숨겨져요</span>
+      </div>
+      <div class="field">
+        <label>🏫 이번 학교 시험 출제 경향 &amp; 난이도</label>
+        <textarea id="fExamTrend" rows="2" placeholder="예: 지문 길이가 길어지고 서술형 어형 변화가 까다로웠습니다 (2~3줄)"></textarea>
+      </div>
+      <div class="field">
+        <label>🌟 이번 시험 잘한 점 · 강점 칭찬</label>
+        <textarea id="fStrengths" rows="2" placeholder="예: 어휘·독해 만점, 지문 핵심 파악 속도가 매우 빠름 (2~3줄)"></textarea>
+      </div>
+      <div class="field">
+        <label>📅 다음 내신까지 학습 로드맵 (3단계 체크리스트)</label>
+        <div id="roadmapInputs"></div>
+      </div>
+    </div>
+
+    <!-- 6. Coaching -->
     <div class="card">
       <div class="card-head">
         <div class="card-title">
@@ -1583,7 +1762,7 @@
       </div>
     </div>
 
-    <!-- 6. Design Settings -->
+    <!-- 7. Design Settings -->
     <div class="card design-card" id="designCard">
       <div class="card-head">
         <div class="card-title">
@@ -1621,7 +1800,7 @@
       </div>
     </div>
 
-    <!-- 7. Academy Settings -->
+    <!-- 8. Academy Settings -->
     <div class="card academy-card" id="academyCard">
       <div class="card-head">
         <div class="card-title">
@@ -1666,7 +1845,7 @@
       </div>
     </div>
 
-    <!-- 8. Saved Student Reports -->
+    <!-- 9. Saved Student Reports -->
     <div class="card">
       <div class="card-head">
         <div class="card-title">
@@ -1743,6 +1922,17 @@
             </div>
           </div>
 
+          <div class="paper-insight-grid" id="pInsightGrid">
+            <div class="insight-card" id="pExamTrendCard">
+              <div class="p-sec-title">🏫 이번 학교 시험 출제 경향 &amp; 난이도</div>
+              <div class="insight-body" id="pExamTrend"></div>
+            </div>
+            <div class="insight-card strengths" id="pStrengthsCard">
+              <div class="p-sec-title">🌟 이번 시험 잘한 점 · 강점 칭찬</div>
+              <div class="insight-body" id="pStrengths"></div>
+            </div>
+          </div>
+
           <div class="paper-section">
             <div class="p-sec-title">
               <span>핵심 오답노트</span>
@@ -1759,6 +1949,14 @@
               </thead>
               <tbody id="pWrongBody"></tbody>
             </table>
+          </div>
+
+          <div class="paper-section roadmap-section" id="pRoadmapSection">
+            <div class="p-sec-title">
+              <span>📅 다음 내신까지 학습 로드맵</span>
+              <span style="font-size:11px;font-weight:600;color:#5A6270" id="pRoadmapSub"></span>
+            </div>
+            <div class="roadmap-grid" id="pRoadmap"></div>
           </div>
 
           <div class="coaching-grid">
@@ -1901,6 +2099,13 @@
         { num: '14번', area: '어법', reason: '지문 오독', note: '부정어 도치 구문에서 주어-동사 수일치(was/were) 확인 누락' },
         { num: '서술형 3', area: '서술형', reason: '서술형 감점', note: '핵심 단어는 맞췄으나 주절 시제(과거완료) 어형 변화 -1점 감점' }
       ],
+      examTrend: '이번 길음중 2학기 기말은 지난 시험보다 지문이 길고 추론·함축 문항 비중이 높아 체감 난이도가 중상이었습니다. 서술형 3문항은 조건 영작으로 출제되어 어법 정확도가 점수를 가렸습니다.',
+      strengths: '어휘와 독해 영역에서 만점을 받아 기본기가 톤톤합니다. 긴 지문에서도 근거 문장을 빠르게 찾아내는 독해 속도가 이번 시험의 가장 큰 강점입니다.',
+      roadmap: [
+        { step: '1단계 · 기초 다지기', detail: '지각동사·부정어 도치 등 틀린 어법 개념을 예문과 함께 정리' },
+        { step: '2단계 · 유형 변형', detail: '기출 어법 변형 15문항씩 풀고 오답 근거를 말로 설명하기' },
+        { step: '3단계 · 실전 모의', detail: '시간을 재고 서술형 조건 영작 체크리스트로 실전 모의 2회' }
+      ],
       improve: PRESETS.grammar.improve,
       homeCoach: PRESETS.grammar.home
     };
@@ -1927,9 +2132,32 @@
       wrongs: [
         { num: '', area: '어법', reason: '개념 부족', note: '' }
       ],
+      examTrend: '',
+      strengths: '',
+      roadmap: [
+        { step: '', detail: '' },
+        { step: '', detail: '' },
+        { step: '', detail: '' }
+      ],
       improve: '',
       homeCoach: ''
     };
+  }
+
+  // 예전에 저장된 리포트이나 AI 응답에 새 블록이 없어도 안전하게 보정합니다.
+  function ensureExtraFields(rep) {
+    if (!rep || typeof rep !== 'object') return rep;
+    if (typeof rep.examTrend !== 'string') rep.examTrend = rep.examTrend == null ? '' : String(rep.examTrend);
+    if (typeof rep.strengths !== 'string') rep.strengths = rep.strengths == null ? '' : String(rep.strengths);
+    const src = Array.isArray(rep.roadmap) ? rep.roadmap : [];
+    rep.roadmap = [0, 1, 2].map(i => {
+      const r = src[i] && typeof src[i] === 'object' ? src[i] : {};
+      return {
+        step: r.step == null ? '' : String(r.step),
+        detail: r.detail == null ? '' : String(r.detail)
+      };
+    });
+    return rep;
   }
 
   let cfg = defaultConfig();
@@ -1999,7 +2227,7 @@
   }
 
   let currentId = localStorage.getItem(CUR_KEY);
-  let state = (currentId && loadReportById(currentId)) || sampleReport();
+  let state = ensureExtraFields((currentId && loadReportById(currentId)) || sampleReport());
   let photos = []; // session-only image previews { name, url, file }
   let aiKey = '';
   try { aiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) {}
@@ -2138,6 +2366,7 @@
   }
 
   function syncFormFromState() {
+    ensureExtraFields(state);
     $('fName').value = state.name || '';
     $('fSchool').value = state.school || '';
     $('fGrade').value = state.grade || '중2';
@@ -2145,6 +2374,8 @@
     $('fScore').value = state.score !== undefined ? state.score : '';
     $('fMaxScore').value = state.maxScore || 100;
     $('fDelta').value = state.delta || '';
+    $('fExamTrend').value = state.examTrend || '';
+    $('fStrengths').value = state.strengths || '';
     $('fImprove').value = state.improve || '';
     $('fHomeCoach').value = state.homeCoach || '';
     $('fAcademy').value = cfg.academy || '';
@@ -2157,7 +2388,36 @@
     syncDesignUi();
     renderAreaInputs();
     renderWrongInputs();
+    renderRoadmapInputs();
     renderPreview();
+  }
+
+  // Render 3-step roadmap inputs
+  function renderRoadmapInputs() {
+    const wrap = $('roadmapInputs');
+    if (!wrap) return;
+    const placeholders = ['1단계 · 기초 다지기', '2단계 · 유형 변형', '3단계 · 실전 모의'];
+    ensureExtraFields(state);
+    wrap.innerHTML = '';
+    state.roadmap.forEach((r, idx) => {
+      const row = document.createElement('div');
+      row.className = 'roadmap-item';
+      row.innerHTML = `
+        <div class="roadmap-badge">${idx + 1}</div>
+        <div class="roadmap-fields">
+          <input type="text" placeholder="${placeholders[idx]}" value="${escapeAttr(r.step)}" data-rm="${idx}" data-field="step">
+          <input type="text" placeholder="이 단계에서 할 학습 내용 한 줄" value="${escapeAttr(r.detail)}" data-rm="${idx}" data-field="detail">
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-rm]').forEach(el => {
+      el.addEventListener('input', () => {
+        const i = Number(el.dataset.rm);
+        state.roadmap[i][el.dataset.field] = el.value;
+        renderPreview();
+      });
+    });
   }
 
   function bindField(id, target, key, isCfg) {
@@ -2180,6 +2440,8 @@
   bindField('fScore', state, 'score');
   bindField('fMaxScore', state, 'maxScore');
   bindField('fDelta', state, 'delta');
+  bindField('fExamTrend', state, 'examTrend');
+  bindField('fStrengths', state, 'strengths');
   bindField('fImprove', state, 'improve');
   bindField('fHomeCoach', state, 'homeCoach');
   bindField('fDate', state, 'date');
@@ -2382,6 +2644,39 @@
 
     $('pImprove').textContent = state.improve || '앞으로의 학습 보완 포인트를 입력해 주세요.';
     $('pHomeCoach').textContent = state.homeCoach || '가정에서 가볍게 응원해 주실 내용을 입력해 주세요.';
+
+    // 시험 출제 경향 & 강점 칭찬 (버린 항목은 블록 숨김)
+    const trendTxt = cleanStr(state.examTrend);
+    const strengthTxt = cleanStr(state.strengths);
+    const insightGrid = $('pInsightGrid');
+    insightGrid.hidden = !trendTxt && !strengthTxt;
+    $('pExamTrendCard').hidden = !trendTxt;
+    $('pStrengthsCard').hidden = !strengthTxt;
+    insightGrid.classList.toggle('single', Boolean(trendTxt) !== Boolean(strengthTxt));
+    $('pExamTrend').textContent = state.examTrend || '';
+    $('pStrengths').textContent = state.strengths || '';
+
+    // 다음 내신까지 3단계 학습 로드맵 (비어 있으면 블록 숨김)
+    const rmItems = (state.roadmap || [])
+      .map((r, i) => ({ step: cleanStr(r && r.step), detail: cleanStr(r && r.detail), idx: i }))
+      .filter(r => r.step || r.detail)
+      .slice(0, 3);
+    const rmSection = $('pRoadmapSection');
+    rmSection.hidden = rmItems.length === 0;
+    $('pRoadmapSub').textContent = rmItems.length ? `${rmItems.length}단계 체크리스트` : '';
+    const rmWrap = $('pRoadmap');
+    rmWrap.innerHTML = '';
+    rmItems.forEach((r, i) => {
+      const card = document.createElement('div');
+      card.className = 'roadmap-step';
+      const title = roadmapStepTitle(r.step, r.idx);
+      card.innerHTML = `
+        <div class="rs-label"><span class="rs-num">${i + 1}</span><span>${escapeHtml(title)}</span></div>
+        <div class="rs-detail">${escapeHtml(r.detail || '')}</div>
+      `;
+      rmWrap.appendChild(card);
+    });
+
     const addr = cleanStr(cfg.address);
     const phone = cleanStr(cfg.phone);
     $('pFooterLeft').textContent = addr ? `${name} · ${addr}` : name;
@@ -2419,7 +2714,7 @@
       b.addEventListener('click', () => {
         const rep = loadReportById(b.dataset.load);
         if (rep) {
-          state = rep;
+          state = ensureExtraFields(rep);
           localStorage.setItem(CUR_KEY, state.id);
           syncFormFromState();
           showToast(`${state.name || '학생'} 리포트를 불러왔어요`);
@@ -2498,10 +2793,84 @@
     };
   }
 
-  function drawStudentStrip(ctx, d, y, style, height) {
+  const C_FONT = 'Pretendard, "Segoe UI Emoji", sans-serif';
+
+  // 로드맵 단계명에서 앞의 "1단계 · " 접두사를 떼어 배지 숫자와 중복되지 않게 합니다.
+  function roadmapStepTitle(step, idx) {
+    const s = cleanStr(step);
+    if (!s) return `${idx + 1}단계`;
+    const m = s.match(/^(?:\d+\s*단계|step\s*\d+)\s*[·:.．\-–—]*\s*(.*)$/i);
+    if (m && m[1]) return m[1];
+    return s;
+  }
+
+  function fitTextFont(ctx, text, maxW, basePx, prefix) {
+    let px = basePx;
+    const pre = prefix || '';
+    ctx.font = `${pre}${px}px ${C_FONT}`;
+    while (px > basePx * 0.62 && ctx.measureText(String(text == null ? '' : text)).width > maxW) {
+      px -= 1;
+      ctx.font = `${pre}${px}px ${C_FONT}`;
+    }
+    return px;
+  }
+
+  // PNG 캔버스 치수(일반 / 1장 맞춤 압축)를 한곳에서 관리합니다.
+  function canvasMetrics() {
+    const c = !!state.compact;
+    return {
+      c,
+      pad: c ? 56 : 72,
+      topY: c ? 62 : 78,
+      brandFont: c ? 22 : 24,
+      metaFont: c ? 19 : 21,
+      titleFont: c ? 38 : 44,
+      titleGap: c ? 44 : 50,
+      ruleGap: c ? 18 : 24,
+      afterRule: c ? 20 : 26,
+      stripH: c ? 92 : 106,
+      stripLabelModern: c ? 17 : 20,
+      stripValModern: c ? 22 : 26,
+      stripLabel: c ? 16 : 18,
+      stripVal: c ? 19 : 22,
+      scoreH: c ? 208 : 236,
+      secTitleFont: c ? 22 : 26,
+      secSubFont: c ? 16 : 18,
+      secHeadGap: c ? 8 : 12,
+      gap: c ? 16 : 26,
+      cardPad: c ? 14 : 18,
+      cardGap: c ? 12 : 16,
+      cardTitleFont: c ? 18 : 21,
+      bodyFont: c ? 18 : 20,
+      bodyLH: c ? 25 : 29,
+      wrongHeadH: c ? 42 : 50,
+      wrongHeadFont: c ? 18 : 20,
+      wrongFont: c ? 19 : 21,
+      wrongLineH: c ? 27 : 30,
+      wrongRowMin: c ? 46 : 54,
+      wrongPadX: c ? 16 : 18,
+      numD: c ? 30 : 34,
+      coachGap: c ? 20 : 24,
+      coachPadX: c ? 22 : 26,
+      coachTitleFont: c ? 21 : 24,
+      coachBodyFont: c ? 19 : 21,
+      coachLH: c ? 28 : 32,
+      coachMinH: c ? 190 : 230,
+      footerFont: c ? 18 : 20,
+      footerBottom: c ? 56 : 64,
+      footerLineGap: c ? 28 : 30
+    };
+  }
+
+  const INSIGHT_TITLES = {
+    examTrend: '🏫 이번 학교 시험 출제 경향 & 난이도',
+    strengths: '🌟 이번 시험 잘한 점 · 강점 칭찬'
+  };
+
+  function drawStudentStrip(ctx, d, y, style, M, afterGap) {
     const x = d.pad;
     const w = d.W - d.pad * 2;
-    const h = height || 106;
+    const h = M.stripH;
     const cw = w / 4;
     const cols = [
       ['학생 이름', state.name || '-'],
@@ -2510,10 +2879,11 @@
       ['종합 성취', computeLevel(state.score, state.maxScore)]
     ];
     if (style === 'classic') {
+      const bandH = M.c ? 30 : 40;
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(x, y, w, h);
       ctx.fillStyle = d.tint;
-      ctx.fillRect(x, y + 4, w, 40);
+      ctx.fillRect(x, y + 4, w, bandH);
       ctx.strokeStyle = d.border;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(x, y, w, h);
@@ -2528,197 +2898,372 @@
         ctx.stroke();
       }
       cols.forEach((c, i) => {
-        const cx = x + cw * i + 18;
+        const cx = x + cw * i + (M.c ? 14 : 18);
         ctx.fillStyle = d.primary2;
-        ctx.font = 'bold 18px Pretendard, sans-serif';
-        ctx.fillText(c[0], cx, y + 31);
+        ctx.font = `bold ${M.stripLabel}px ${C_FONT}`;
+        ctx.fillText(c[0], cx, y + 4 + bandH * 0.68);
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 22px Pretendard, sans-serif';
-        ctx.fillText(c[1], cx, y + 74);
+        fitTextFont(ctx, c[1], cw - (M.c ? 22 : 32), M.stripVal, 'bold ');
+        ctx.fillText(c[1], cx, y + h * 0.73);
       });
     } else if (style === 'magazine') {
-      roundRect(ctx, x, y, w, h, 18, d.tint);
+      roundRect(ctx, x, y, w, h, M.c ? 14 : 18, d.tint);
       cols.forEach((c, i) => {
-        const cx = x + 24 + cw * i;
+        const cx = x + (M.c ? 18 : 24) + cw * i;
         ctx.fillStyle = d.primary2;
-        ctx.font = '600 18px Pretendard, sans-serif';
+        ctx.font = `600 ${M.stripLabel}px ${C_FONT}`;
         ctx.fillText(c[0], cx, y + h * 0.36);
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 22px Pretendard, sans-serif';
+        fitTextFont(ctx, c[1], cw - (M.c ? 22 : 34), M.stripVal, 'bold ');
         ctx.fillText(c[1], cx, y + h * 0.73);
       });
     } else {
-      roundRect(ctx, x, y, w, h, 18, d.fill);
+      roundRect(ctx, x, y, w, h, M.c ? 14 : 18, d.fill);
       cols.forEach((c, i) => {
-        const cx = x + 26 + cw * i;
+        const cx = x + (M.c ? 18 : 26) + cw * i;
         ctx.fillStyle = d.quiet;
-        ctx.font = '600 20px Pretendard, sans-serif';
-        ctx.fillText(c[0], cx, y + 40);
+        ctx.font = `600 ${M.stripLabelModern}px ${C_FONT}`;
+        ctx.fillText(c[0], cx, y + h * 0.36);
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 26px Pretendard, sans-serif';
-        ctx.fillText(c[1], cx, y + 80);
+        fitTextFont(ctx, c[1], cw - (M.c ? 22 : 36), M.stripValModern, 'bold ');
+        ctx.fillText(c[1], cx, y + h * 0.77);
       });
     }
+    return y + h + (afterGap != null ? afterGap : M.gap);
   }
 
-  function drawAreaBars(ctx, d, x, y, w, h, style) {
+  function drawAreaBars(ctx, d, x, y, w, h, style, M) {
     if (style === 'classic') {
+      const bandH = M.c ? 36 : 44;
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(x, y, w, h);
       ctx.fillStyle = d.tint;
-      ctx.fillRect(x, y + 4, w, 44);
+      ctx.fillRect(x, y + 4, w, bandH);
       ctx.strokeStyle = d.border;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(x, y, w, h);
       ctx.fillStyle = d.primary;
       ctx.fillRect(x, y, w, 4);
-      ctx.font = 'bold 22px Pretendard, sans-serif';
-      ctx.fillText('영역별 정답률', x + 26, y + 36);
+      ctx.fillStyle = d.primary;
+      ctx.font = `bold ${M.c ? 19 : 22}px ${C_FONT}`;
+      ctx.fillText('영역별 정답률', x + 26, y + 4 + bandH * 0.7);
       ctx.strokeStyle = '#E2E8F0';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x, y + 48);
-      ctx.lineTo(x + w, y + 48);
+      ctx.moveTo(x, y + 4 + bandH);
+      ctx.lineTo(x + w, y + 4 + bandH);
       ctx.stroke();
+      const startY = y + 4 + bandH + (M.c ? 26 : 38);
+      const stepY = M.c ? 31 : 37;
       AREAS.forEach((a, idx) => {
         const v = state.areas[a.key] || { correct: 0, total: 0 };
         const pct = v.total > 0 ? Math.min(100, Math.round((v.correct / v.total) * 100)) : 0;
-        const ry = y + 86 + idx * 37;
+        const ry = startY + idx * stepY;
+        const barH = M.c ? 12 : 14;
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 21px Pretendard, sans-serif';
+        ctx.font = `bold ${M.c ? 18 : 21}px ${C_FONT}`;
         ctx.fillText(a.label, x + 26, ry);
         const bx = x + 108;
         const bw = w - 290;
         ctx.fillStyle = d.tint2;
-        ctx.fillRect(bx, ry - 15, bw, 14);
+        ctx.fillRect(bx, ry - barH, bw, barH);
         if (pct > 0) {
           ctx.fillStyle = d.primary;
-          ctx.fillRect(bx, ry - 15, Math.max(14, (bw * pct) / 100), 14);
+          ctx.fillRect(bx, ry - barH, Math.max(14, (bw * pct) / 100), barH);
         }
         ctx.textAlign = 'right';
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 20px Pretendard, sans-serif';
+        ctx.font = `bold ${M.c ? 17 : 20}px ${C_FONT}`;
         ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, x + w - 26, ry);
         ctx.textAlign = 'left';
       });
       return;
     }
     if (style === 'magazine') {
-      roundRect(ctx, x, y, w, h, 18, d.tint);
+      roundRect(ctx, x, y, w, h, M.c ? 14 : 18, d.tint);
       ctx.fillStyle = d.primary;
-      ctx.font = 'bold 23px Pretendard, sans-serif';
-      ctx.fillText('영역별 정답률', x + 26, y + 44);
+      ctx.font = `bold ${M.c ? 20 : 23}px ${C_FONT}`;
+      ctx.fillText('영역별 정답률', x + 26, y + (M.c ? 36 : 44));
+      const startY = y + (M.c ? 68 : 86);
+      const stepY = M.c ? 31 : 36;
       AREAS.forEach((a, idx) => {
         const v = state.areas[a.key] || { correct: 0, total: 0 };
         const pct = v.total > 0 ? Math.min(100, Math.round((v.correct / v.total) * 100)) : 0;
-        const ry = y + 86 + idx * 36;
+        const ry = startY + idx * stepY;
+        const barH = M.c ? 12 : 14;
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 21px Pretendard, sans-serif';
+        ctx.font = `bold ${M.c ? 18 : 21}px ${C_FONT}`;
         ctx.fillText(a.label, x + 26, ry);
         const bx = x + 108;
         const bw = w - 290;
-        roundRect(ctx, bx, ry - 15, bw, 14, 7, '#FFFFFF');
+        roundRect(ctx, bx, ry - barH, bw, barH, 7, '#FFFFFF');
         if (pct > 0) {
-          roundRect(ctx, bx, ry - 15, Math.max(14, (bw * pct) / 100), 14, 7, d.primary2);
+          roundRect(ctx, bx, ry - barH, Math.max(14, (bw * pct) / 100), barH, 7, d.primary2);
         }
         ctx.textAlign = 'right';
         ctx.fillStyle = d.text;
-        ctx.font = 'bold 20px Pretendard, sans-serif';
+        ctx.font = `bold ${M.c ? 17 : 20}px ${C_FONT}`;
         ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, x + w - 26, ry);
         ctx.textAlign = 'left';
       });
       return;
     }
-    roundRect(ctx, x, y, w, h, 20, d.fill);
+    roundRect(ctx, x, y, w, h, M.c ? 16 : 20, d.fill);
     ctx.fillStyle = d.primary;
-    ctx.font = 'bold 24px Pretendard, sans-serif';
-    ctx.fillText('영역별 정답률', x + 28, y + 44);
+    ctx.font = `bold ${M.c ? 21 : 24}px ${C_FONT}`;
+    ctx.fillText('영역별 정답률', x + 28, y + (M.c ? 38 : 44));
+    const startY = y + (M.c ? 68 : 84);
+    const stepY = M.c ? 32 : 38;
     AREAS.forEach((a, idx) => {
       const v = state.areas[a.key] || { correct: 0, total: 0 };
       const pct = v.total > 0 ? Math.min(100, Math.round((v.correct / v.total) * 100)) : 0;
-      const ry = y + 84 + idx * 38;
+      const ry = startY + idx * stepY;
+      const barH = M.c ? 12 : 14;
       ctx.fillStyle = d.text;
-      ctx.font = 'bold 22px Pretendard, sans-serif';
+      ctx.font = `bold ${M.c ? 19 : 22}px ${C_FONT}`;
       ctx.fillText(a.label, x + 28, ry);
       const bx = x + 118;
       const bw = w - 300;
-      roundRect(ctx, bx, ry - 15, bw, 14, 7, '#E2E8F0');
+      roundRect(ctx, bx, ry - barH, bw, barH, 7, '#E2E8F0');
       if (pct > 0) {
-        roundRect(ctx, bx, ry - 15, Math.max(14, (bw * pct) / 100), 14, 7, d.primary2);
+        roundRect(ctx, bx, ry - barH, Math.max(14, (bw * pct) / 100), barH, 7, d.primary2);
       }
       ctx.textAlign = 'right';
-      ctx.font = 'bold 21px Pretendard, sans-serif';
+      ctx.fillStyle = d.text;
+      ctx.font = `bold ${M.c ? 18 : 21}px ${C_FONT}`;
       ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, x + w - 28, ry);
       ctx.textAlign = 'left';
     });
   }
 
-  function drawWrongs(ctx, d, y, style) {
+  function drawScoreRow(ctx, d, y, style, M) {
+    const { W, pad } = d;
+    const boxH = M.scoreH;
+    const scText = String(state.score === '' ? '-' : state.score);
+    const maxTxt = ` / ${state.maxScore || 100}점`;
+    const deltaTxt = state.delta ? `직전 시험 대비 ${state.delta}` : '꾸준한 성장을 응원합니다';
+
+    if (style === 'classic') {
+      const scoreW = M.c ? 272 : 300;
+      const areaX = pad + scoreW;
+      const areaW = W - pad - areaX;
+      ctx.fillStyle = d.tint;
+      ctx.fillRect(pad, y, scoreW, boxH);
+      ctx.strokeStyle = d.border;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad, y, scoreW, boxH);
+      ctx.fillStyle = d.primary;
+      ctx.fillRect(pad, y, scoreW, 5);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = d.quiet;
+      ctx.font = `600 ${M.c ? 18 : 20}px ${C_FONT}`;
+      ctx.fillText('내신 시험 점수', pad + scoreW / 2, y + (M.c ? 42 : 48));
+      const numF = M.c ? 58 : 68;
+      const unitF = M.c ? 22 : 26;
+      ctx.font = `800 ${numF}px ${C_FONT}`;
+      const sw = ctx.measureText(scText).width;
+      ctx.font = `600 ${unitF}px ${C_FONT}`;
+      const mw = ctx.measureText(maxTxt).width;
+      const startX = pad + scoreW / 2 - (sw + mw) / 2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = d.primary;
+      ctx.font = `800 ${numF}px ${C_FONT}`;
+      const numBaseline = y + (M.c ? 118 : 138);
+      ctx.fillText(scText, startX, numBaseline);
+      ctx.fillStyle = d.quiet;
+      ctx.font = `600 ${unitF}px ${C_FONT}`;
+      ctx.fillText(maxTxt, startX + sw, numBaseline);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = d.primary2;
+      ctx.font = `bold ${M.c ? 18 : 21}px ${C_FONT}`;
+      ctx.fillText(deltaTxt, pad + scoreW / 2, y + (M.c ? 166 : 196));
+      ctx.textAlign = 'left';
+      drawAreaBars(ctx, d, areaX, y, areaW, boxH, 'classic', M);
+      return y + boxH;
+    }
+    if (style === 'magazine') {
+      const scoreW = M.c ? 272 : 300;
+      roundRect(ctx, pad, y, scoreW, boxH, M.c ? 14 : 18, '#FFFFFF');
+      strokeRoundRect(ctx, pad, y, scoreW, boxH, M.c ? 14 : 18, d.primary, 2.5);
+      ctx.fillStyle = d.primary2;
+      ctx.font = `700 ${M.c ? 17 : 20}px ${C_FONT}`;
+      ctx.fillText('내신 시험 점수', pad + 26, y + (M.c ? 40 : 46));
+      const numF = M.c ? 58 : 66;
+      const numBaseline = y + (M.c ? 110 : 128);
+      ctx.fillStyle = d.primary;
+      ctx.font = `800 ${numF}px ${C_FONT}`;
+      ctx.fillText(scText, pad + 26, numBaseline);
+      const scMeasure = ctx.measureText(scText).width;
+      ctx.fillStyle = d.quiet;
+      ctx.font = `600 ${M.c ? 23 : 27}px ${C_FONT}`;
+      ctx.fillText(maxTxt, pad + 32 + scMeasure, numBaseline);
+      ctx.fillStyle = d.primary2;
+      ctx.font = `bold ${M.c ? 18 : 21}px ${C_FONT}`;
+      ctx.fillText(deltaTxt, pad + 26, y + (M.c ? 158 : 186));
+      const areaX = pad + scoreW + 16;
+      const areaW = W - pad - areaX;
+      drawAreaBars(ctx, d, areaX, y, areaW, boxH, 'magazine', M);
+      return y + boxH;
+    }
+    const scoreW = M.c ? 280 : 310;
+    roundRect(ctx, pad, y, scoreW, boxH, M.c ? 16 : 20, d.primary);
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.font = `600 ${M.c ? 18 : 21}px ${C_FONT}`;
+    ctx.fillText('내신 시험 점수', pad + 28, y + (M.c ? 42 : 48));
+    const numF = M.c ? 56 : 66;
+    const numBaseline = y + (M.c ? 110 : 128);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${numF}px ${C_FONT}`;
+    ctx.fillText(scText, pad + 28, numBaseline);
+    const scMeasure = ctx.measureText(scText).width;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.font = `600 ${M.c ? 23 : 28}px ${C_FONT}`;
+    ctx.fillText(maxTxt, pad + 34 + scMeasure, numBaseline);
+    ctx.fillStyle = d.deltaColor;
+    ctx.font = `bold ${M.c ? 18 : 22}px ${C_FONT}`;
+    ctx.fillText(deltaTxt, pad + 28, y + (M.c ? 160 : 190));
+    const areaX = pad + scoreW + 24;
+    const areaW = W - pad - areaX;
+    drawAreaBars(ctx, d, areaX, y, areaW, boxH, 'modern', M);
+    return y + boxH;
+  }
+
+  function drawInsightRow(ctx, d, y, style, M) {
+    const trend = cleanStr(state.examTrend);
+    const streng = cleanStr(state.strengths);
+    if (!trend && !streng) return y;
+    const x = d.pad;
+    const w = d.W - d.pad * 2;
+    const gap = M.cardGap;
+    const cards = [];
+    if (trend) cards.push({ key: 'examTrend', text: String(state.examTrend).trim(), title: INSIGHT_TITLES.examTrend });
+    if (streng) cards.push({ key: 'strengths', text: String(state.strengths).trim(), title: INSIGHT_TITLES.strengths });
+    const colW = cards.length === 1 ? w : (w - gap) / 2;
+    const P = M.cardPad;
+    const titleF = M.cardTitleFont;
+    const bodyF = M.bodyFont;
+    const lineH = M.bodyLH;
+    const innerW = colW - P * 2 - 10;
+
+    cards.forEach(card => {
+      ctx.font = `${bodyF}px ${C_FONT}`;
+      card.lines = wrapText(ctx, card.text, innerW, bodyF);
+    });
+    const titleBlockH = titleF + 8;
+    const rowH = Math.max.apply(null, cards.map(card => P + titleBlockH + card.lines.length * lineH + P - 4));
+
+    cards.forEach((card, i) => {
+      const cx = cards.length === 1 ? x : x + i * (colW + gap);
+      const isGood = card.key === 'strengths';
+      const accent = isGood ? d.primary2 : d.primary;
+      const fill = style === 'magazine' ? (isGood ? d.tint2 : d.tint)
+        : (isGood ? d.tint : (style === 'classic' ? '#FFFFFF' : d.fill));
+
+      if (style === 'classic') {
+        ctx.fillStyle = fill;
+        ctx.fillRect(cx, y, colW, rowH);
+        ctx.strokeStyle = d.border;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, y, colW, rowH);
+        ctx.fillStyle = accent;
+        ctx.fillRect(cx, y, colW, 4);
+      } else if (style === 'magazine') {
+        roundRect(ctx, cx, y, colW, rowH, M.c ? 14 : 18, fill);
+        roundRect(ctx, cx, y, 8, rowH, 4, accent);
+      } else {
+        roundRect(ctx, cx, y, colW, rowH, M.c ? 12 : 16, fill);
+        roundRect(ctx, cx, y, 6, rowH, 3, accent);
+      }
+
+      const tx = cx + P + 6;
+      ctx.fillStyle = d.primary;
+      fitTextFont(ctx, card.title, innerW - 6, titleF, 'bold ');
+      const titleBase = y + P + titleF;
+      ctx.fillText(card.title, tx, titleBase);
+      ctx.fillStyle = d.text;
+      ctx.font = `${bodyF}px ${C_FONT}`;
+      const firstBase = titleBase + 8 + bodyF;
+      card.lines.forEach((ln, li) => ctx.fillText(ln, tx, firstBase + li * lineH));
+    });
+    return y + rowH;
+  }
+
+  function drawWrongs(ctx, d, y, style, M) {
     const x = d.pad;
     const w = d.W - d.pad * 2;
     const isClassic = style === 'classic';
-    const colX = [x + 18, x + 130, x + 240, x + 400];
+    const isMag = style === 'magazine';
+    const colX = [x + M.wrongPadX, x + 130, x + 240, x + 400];
     const noteW = w - 420;
     const headers = ['문항', '영역', '오답 원인', '핵심 해설 및 다시 볼 포인트'];
+    const active = state.wrongs.filter(wr => wr.num || wr.note);
 
     ctx.fillStyle = d.primary;
-    ctx.font = 'bold 26px Pretendard, sans-serif';
-    ctx.fillText('핵심 오답노트', x, y);
-    y += 24;
+    ctx.font = `bold ${M.secTitleFont}px ${C_FONT}`;
+    ctx.fillText('핵심 오답노트', x, y + M.secTitleFont);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = d.quiet;
+    ctx.font = `600 ${M.secSubFont}px ${C_FONT}`;
+    ctx.fillText(active.length ? `총 ${active.length}문항 선별` : '', x + w, y + M.secTitleFont);
+    ctx.textAlign = 'left';
+    y += M.secTitleFont + M.secHeadGap;
 
     if (isClassic) {
+      const headH = M.wrongHeadH;
       ctx.fillStyle = d.primary;
       ctx.fillRect(x, y, w, 4);
       ctx.fillStyle = d.tint;
-      ctx.fillRect(x, y + 4, w, 46);
+      ctx.fillRect(x, y + 4, w, headH - 4);
       ctx.strokeStyle = d.border;
       ctx.lineWidth = 1.2;
-      ctx.strokeRect(x, y, w, 50);
+      ctx.strokeRect(x, y, w, headH);
       ctx.beginPath();
       [112, 222, 372].forEach(dx => {
         ctx.moveTo(x + dx, y);
-        ctx.lineTo(x + dx, y + 50);
+        ctx.lineTo(x + dx, y + headH);
       });
       ctx.stroke();
       ctx.fillStyle = d.primary;
-      ctx.font = 'bold 20px Pretendard, sans-serif';
-      headers.forEach((t, i) => ctx.fillText(t, colX[i], y + 33));
-      y += 50;
+      ctx.font = `bold ${M.wrongHeadFont}px ${C_FONT}`;
+      headers.forEach((t, i) => ctx.fillText(t, colX[i], y + headH * 0.66));
+      y += headH;
     } else {
-      roundRect(ctx, x, y, w, 48, 10, style === 'magazine' ? d.tint : d.fill);
-      ctx.fillStyle = style === 'magazine' ? d.primary2 : d.quiet;
-      ctx.font = 'bold 20px Pretendard, sans-serif';
-      headers.forEach((t, i) => ctx.fillText(t, colX[i], y + 31));
-      y += 54;
+      roundRect(ctx, x, y, w, M.wrongHeadH - 2, 10, isMag ? d.tint : d.fill);
+      ctx.fillStyle = isMag ? d.primary2 : d.quiet;
+      ctx.font = `bold ${M.wrongHeadFont}px ${C_FONT}`;
+      headers.forEach((t, i) => ctx.fillText(t, colX[i], y + (M.wrongHeadH - 2) * 0.64));
+      y += M.wrongHeadH + 4;
     }
 
-    const active = state.wrongs.filter(wr => wr.num || wr.note).slice(0, 7);
     if (active.length === 0) {
+      const emptyH = M.c ? 52 : 64;
       ctx.fillStyle = d.quiet;
-      ctx.font = '21px Pretendard, sans-serif';
-      ctx.fillText('입력된 오답 문항이 없습니다.', x + 18, y + 36);
+      ctx.font = `${M.wrongFont}px ${C_FONT}`;
+      ctx.fillText('입력된 오답 문항이 없습니다.', x + 18, y + (M.c ? 30 : 36));
       if (isClassic) {
         ctx.strokeStyle = d.border;
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(x, y, w, 64);
+        ctx.strokeRect(x, y, w, emptyH);
       }
-      return y + 64;
+      return y + emptyH;
     }
 
     active.forEach(wr => {
-      const lines = wrapText(ctx, wr.note || '-', noteW, 21);
-      const rowH = Math.max(isClassic ? 52 : 54, lines.length * 30 + 22);
+      ctx.font = `${M.wrongFont}px ${C_FONT}`;
+      const lines = wrapText(ctx, wr.note || '-', noteW, M.wrongFont);
+      const rowH = Math.max(M.wrongRowMin, lines.length * M.wrongLineH + (M.c ? 16 : 22));
+      const base = y + Math.round(M.wrongRowMin * 0.6);
       ctx.fillStyle = d.text;
-      ctx.font = 'bold 21px Pretendard, sans-serif';
-      ctx.fillText(wr.num || '-', colX[0], y + 32);
-      ctx.font = '21px Pretendard, sans-serif';
-      ctx.fillText(wr.area || '-', colX[1], y + 32);
+      ctx.font = `bold ${M.wrongFont}px ${C_FONT}`;
+      ctx.fillText(wr.num || '-', colX[0], base);
+      ctx.font = `${M.wrongFont}px ${C_FONT}`;
+      ctx.fillText(wr.area || '-', colX[1], base);
       ctx.fillStyle = d.primary2;
-      ctx.font = 'bold 20px Pretendard, sans-serif';
-      ctx.fillText(wr.reason || '-', colX[2], y + 32);
+      ctx.font = `bold ${M.c ? 18 : 20}px ${C_FONT}`;
+      ctx.fillText(wr.reason || '-', colX[2], base);
       ctx.fillStyle = d.text;
-      ctx.font = '21px Pretendard, sans-serif';
-      lines.forEach((ln, li) => ctx.fillText(ln, colX[3], y + 32 + li * 30));
+      ctx.font = `${M.wrongFont}px ${C_FONT}`;
+      lines.forEach((ln, li) => ctx.fillText(ln, colX[3], base + li * M.wrongLineH));
       if (isClassic) {
         ctx.strokeStyle = d.border;
         ctx.lineWidth = 1.2;
@@ -2730,7 +3275,7 @@
         });
         ctx.stroke();
       } else {
-        ctx.fillStyle = style === 'magazine' ? d.tint2 : '#EDF2F7';
+        ctx.fillStyle = isMag ? d.tint2 : '#EDF2F7';
         ctx.fillRect(x, y + rowH - 2, w, 2);
       }
       y += rowH;
@@ -2738,234 +3283,224 @@
     return y;
   }
 
-  function drawCoachRow(ctx, d, y, style) {
-    const { W, H, pad } = d;
-    let coachY, boxH, bodySize, lineH, maxLines, gap;
-    if (style === 'magazine') {
-      coachY = y + 28;
-      boxH = 330;
-      bodySize = 22;
-      lineH = 34;
-      maxLines = 7;
-      gap = 16;
-    } else if (style === 'classic') {
-      coachY = Math.max(y + 28, H - 420);
-      boxH = 270;
-      bodySize = 21;
-      lineH = 32;
-      maxLines = 6;
-      gap = 24;
-    } else {
-      coachY = Math.max(y + 28, H - 430);
-      boxH = 290;
-      bodySize = 21;
-      lineH = 32;
-      maxLines = 6;
-      gap = 24;
-    }
+  function drawRoadmap(ctx, d, y, style, M) {
+    const items = (state.roadmap || [])
+      .map((r, i) => ({ step: cleanStr(r && r.step), detail: cleanStr(r && r.detail), idx: i }))
+      .filter(r => r.step || r.detail)
+      .slice(0, 3);
+    if (!items.length) return y;
+
+    const x = d.pad;
+    const w = d.W - d.pad * 2;
+    ctx.fillStyle = d.primary;
+    ctx.font = `bold ${M.secTitleFont}px ${C_FONT}`;
+    ctx.fillText('📅 다음 내신까지 학습 로드맵', x, y + M.secTitleFont);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = d.quiet;
+    ctx.font = `600 ${M.secSubFont}px ${C_FONT}`;
+    ctx.fillText(`${items.length}단계 체크리스트`, x + w, y + M.secTitleFont);
+    ctx.textAlign = 'left';
+    y += M.secTitleFont + M.secHeadGap;
+
+    const gap = M.cardGap;
+    const colW = (w - gap * (items.length - 1)) / items.length;
+    const P = M.cardPad;
+    const titleF = M.cardTitleFont;
+    const bodyF = M.bodyFont;
+    const lineH = M.bodyLH;
+    const numD = M.numD;
+    const titleLH = Math.round(titleF * 1.25);
+    const badgeTextF = Math.round(numD * 0.5);
+    const titleMaxW = colW - P * 2 - numD - 10;
+
+    items.forEach(it => {
+      it.title = roadmapStepTitle(it.step, it.idx);
+      ctx.font = `bold ${titleF}px ${C_FONT}`;
+      it.titleLines = wrapText(ctx, it.title, titleMaxW, titleF).slice(0, 3);
+      ctx.font = `${bodyF}px ${C_FONT}`;
+      it.detailLines = wrapText(ctx, it.detail, colW - P * 2, bodyF);
+      it.titleBlockH = Math.max(numD, it.titleLines.length * titleLH);
+    });
+    const rowH = Math.max.apply(null, items.map(it => P + it.titleBlockH + 10 + it.detailLines.length * lineH + P - 4));
+
+    items.forEach((it, i) => {
+      const cx = x + i * (colW + gap);
+      const accent = i % 2 === 0 ? d.primary : d.primary2;
+      const fill = style === 'classic' ? '#FFFFFF' : (style === 'magazine' ? (i % 2 === 0 ? d.tint : d.tint2) : d.fill);
+      if (style === 'classic') {
+        ctx.fillStyle = fill;
+        ctx.fillRect(cx, y, colW, rowH);
+        ctx.strokeStyle = d.border;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, y, colW, rowH);
+        ctx.fillStyle = accent;
+        ctx.fillRect(cx, y, colW, 4);
+      } else {
+        roundRect(ctx, cx, y, colW, rowH, M.c ? 12 : 16, fill);
+        if (style === 'magazine') roundRect(ctx, cx, y, 8, rowH, 4, accent);
+      }
+
+      const badgeCx = cx + P + numD / 2;
+      const badgeCy = y + P + numD / 2;
+      if (style === 'classic') {
+        ctx.fillStyle = accent;
+        ctx.fillRect(cx + P, y + P, numD, numD);
+      } else {
+        ctx.beginPath();
+        ctx.arc(badgeCx, badgeCy, numD / 2, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+      }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold ${badgeTextF}px ${C_FONT}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), badgeCx, badgeCy + badgeTextF * 0.36);
+      ctx.textAlign = 'left';
+
+      const tx = cx + P + numD + 10;
+      ctx.fillStyle = d.primary;
+      ctx.font = `bold ${titleF}px ${C_FONT}`;
+      const titleFirstBase = y + P + (numD - titleF) / 2 + titleF * 0.82;
+      it.titleLines.forEach((ln, li) => ctx.fillText(ln, tx, titleFirstBase + li * titleLH));
+
+      ctx.fillStyle = d.text;
+      ctx.font = `${bodyF}px ${C_FONT}`;
+      const detailFirstBase = y + P + it.titleBlockH + 10 + bodyF;
+      it.detailLines.forEach((ln, li) => ctx.fillText(ln, cx + P, detailFirstBase + li * lineH));
+    });
+
+    return y + rowH;
+  }
+
+  function drawCoachFlow(ctx, d, y, style, M) {
+    const { W, pad } = d;
+    const gap = M.coachGap;
     const leftW = Math.round((W - pad * 2 - gap) * 0.56);
     const rightW = W - pad * 2 - gap - leftW;
     const rx = pad + leftW + gap;
+    const titleF = M.coachTitleFont;
+    const bodyF = M.coachBodyFont;
+    const lineH = M.coachLH;
+    const PX = M.coachPadX;
+
+    ctx.font = `${bodyF}px ${C_FONT}`;
+    const improveLines = wrapText(ctx, state.improve || '-', leftW - PX * 2, bodyF);
+    const homeLines = wrapText(ctx, state.homeCoach || '-', rightW - PX * 2, bodyF);
+    const maxLines = Math.max(improveLines.length, homeLines.length);
+    const titleBlock = titleF + 14;
+    const boxH = Math.max(M.coachMinH, PX * 2 + titleBlock + maxLines * lineH + (M.c ? 4 : 8));
 
     if (style === 'classic') {
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(pad, coachY, leftW, boxH);
+      ctx.fillRect(pad, y, leftW, boxH);
       ctx.strokeStyle = d.border;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(pad, coachY, leftW, boxH);
+      ctx.strokeRect(pad, y, leftW, boxH);
       ctx.fillStyle = d.primary;
-      ctx.fillRect(pad, coachY, leftW, 5);
-
+      ctx.fillRect(pad, y, leftW, 5);
       ctx.fillStyle = d.tint;
-      ctx.fillRect(rx, coachY, rightW, boxH);
+      ctx.fillRect(rx, y, rightW, boxH);
       ctx.strokeStyle = d.border;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(rx, coachY, rightW, boxH);
+      ctx.strokeRect(rx, y, rightW, boxH);
       ctx.fillStyle = d.primary2;
-      ctx.fillRect(rx, coachY, rightW, 5);
+      ctx.fillRect(rx, y, rightW, 5);
     } else if (style === 'magazine') {
-      roundRect(ctx, pad, coachY, leftW, boxH, 18, d.tint);
-      roundRect(ctx, pad, coachY, 8, boxH, 4, d.primary);
-      roundRect(ctx, rx, coachY, rightW, boxH, 18, d.tint2);
-      roundRect(ctx, rx, coachY, 8, boxH, 4, d.primary2);
+      roundRect(ctx, pad, y, leftW, boxH, M.c ? 14 : 18, d.tint);
+      roundRect(ctx, pad, y, 8, boxH, 4, d.primary);
+      roundRect(ctx, rx, y, rightW, boxH, M.c ? 14 : 18, d.tint2);
+      roundRect(ctx, rx, y, 8, boxH, 4, d.primary2);
     } else {
-      roundRect(ctx, pad, coachY, leftW, boxH, 20, d.fill);
-      roundRect(ctx, rx, coachY, rightW, boxH, 20, d.tint);
+      roundRect(ctx, pad, y, leftW, boxH, M.c ? 16 : 20, d.fill);
+      roundRect(ctx, rx, y, rightW, boxH, M.c ? 16 : 20, d.tint);
     }
 
+    const titleBase = y + PX + titleF;
     ctx.fillStyle = d.primary;
-    ctx.font = 'bold 24px Pretendard, sans-serif';
-    ctx.fillText('앞으로 보완할 점 · 학습 전략', pad + 26, coachY + 46);
-    ctx.fillStyle = d.text;
-    ctx.font = `${bodySize}px Pretendard, sans-serif`;
-    wrapText(ctx, state.improve || '-', leftW - 52, bodySize).slice(0, maxLines).forEach((ln, i) => {
-      ctx.fillText(ln, pad + 26, coachY + 92 + i * lineH);
-    });
+    ctx.font = `bold ${titleF}px ${C_FONT}`;
+    ctx.fillText('앞으로 보완할 점 · 학습 전략', pad + PX, titleBase);
+    ctx.fillText('가정 내 가벼운 코칭', rx + PX, titleBase);
 
-    ctx.fillStyle = d.primary;
-    ctx.font = 'bold 24px Pretendard, sans-serif';
-    ctx.fillText('가정 내 가벼운 코칭', rx + 26, coachY + 46);
     ctx.fillStyle = d.text;
-    ctx.font = `${bodySize}px Pretendard, sans-serif`;
-    wrapText(ctx, state.homeCoach || '-', rightW - 52, bodySize).slice(0, maxLines).forEach((ln, i) => {
-      ctx.fillText(ln, rx + 26, coachY + 92 + i * lineH);
-    });
+    ctx.font = `${bodyF}px ${C_FONT}`;
+    const firstBase = titleBase + 14 + bodyF;
+    improveLines.forEach((ln, i) => ctx.fillText(ln, pad + PX, firstBase + i * lineH));
+    homeLines.forEach((ln, i) => ctx.fillText(ln, rx + PX, firstBase + i * lineH));
+    return y + boxH;
   }
 
-  function drawReportFooter(ctx, d, style) {
+  function drawReportFooter(ctx, d, style, M) {
     const { W, H, pad } = d;
-    const fy = H - 64;
+    const fy = H - M.footerBottom;
     ctx.fillStyle = style === 'classic' ? d.primary : (style === 'magazine' ? d.tint2 : '#E2E8F0');
-    ctx.fillRect(pad, fy - 34, W - pad * 2, style === 'classic' ? 2 : 2);
+    ctx.fillRect(pad, fy - M.footerLineGap - 4, W - pad * 2, 2);
     ctx.fillStyle = d.quiet;
-    ctx.font = '20px Pretendard, sans-serif';
+    ctx.font = `${M.footerFont}px ${C_FONT}`;
     ctx.fillText(d.addr ? `${d.name} · ${d.addr}` : d.name, pad, fy);
     ctx.textAlign = 'right';
     ctx.fillText(d.phone ? `문의 ${d.phone}` : '', W - pad, fy);
     ctx.textAlign = 'left';
   }
 
-  function renderModernCanvas(ctx, d) {
-    const { W, H, pad } = d;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, W, H);
-    let y = 76;
-
+  function drawHeaderModern(ctx, d, M) {
+    const { W, pad } = d;
+    let y = M.topY;
+    ctx.textAlign = 'left';
     ctx.fillStyle = d.primary;
-    ctx.font = 'bold 24px Pretendard, sans-serif';
+    ctx.font = `bold ${M.brandFont}px ${C_FONT}`;
     ctx.fillText(d.name, pad, y);
     ctx.fillStyle = d.quiet;
-    ctx.font = '22px Pretendard, sans-serif';
+    ctx.font = `${M.metaFont}px ${C_FONT}`;
     ctx.textAlign = 'right';
     ctx.fillText(`${d.dateStr}  |  담당: ${d.teacher}`, W - pad, y);
     ctx.textAlign = 'left';
 
-    y += 48;
+    y += M.titleGap;
     ctx.fillStyle = d.primary;
-    ctx.font = '800 44px Pretendard, sans-serif';
+    ctx.font = `800 ${M.titleFont}px ${C_FONT}`;
     ctx.fillText('내신 시험 분석 및 코칭 리포트', pad, y);
-    y += 28;
+    y += M.ruleGap;
     ctx.fillStyle = d.primary;
     ctx.fillRect(pad, y, W - pad * 2, 4);
-
-    y += 26;
-    drawStudentStrip(ctx, d, y, 'modern');
-    y += 132;
-
-    const scoreW = 310;
-    roundRect(ctx, pad, y, scoreW, 236, 20, d.primary);
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.font = '600 21px Pretendard, sans-serif';
-    ctx.fillText('내신 시험 점수', pad + 28, y + 48);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 66px Pretendard, sans-serif';
-    const scText = String(state.score === '' ? '-' : state.score);
-    ctx.fillText(scText, pad + 28, y + 130);
-    const scMeasure = ctx.measureText(scText).width;
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = '600 28px Pretendard, sans-serif';
-    ctx.fillText(` / ${state.maxScore || 100}점`, pad + 34 + scMeasure, y + 130);
-    ctx.fillStyle = d.deltaColor;
-    ctx.font = 'bold 22px Pretendard, sans-serif';
-    ctx.fillText(state.delta ? `직전 시험 대비 ${state.delta}` : '꾸준한 성장을 응원합니다', pad + 28, y + 190);
-
-    const areaX = pad + scoreW + 24;
-    const areaW = W - pad - areaX;
-    drawAreaBars(ctx, d, areaX, y, areaW, 236, 'modern');
-
-    y += 274;
-    y = drawWrongs(ctx, d, y, 'modern');
-    drawCoachRow(ctx, d, y, 'modern');
-    drawReportFooter(ctx, d, 'modern');
+    return y + M.afterRule;
   }
 
-  function renderClassicCanvas(ctx, d) {
+  function drawHeaderClassic(ctx, d, M) {
     const { W, pad } = d;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, d.W, d.H);
     ctx.fillStyle = d.primary;
-    ctx.fillRect(0, 0, W, 14);
-
-    let y = 84;
+    ctx.fillRect(0, 0, W, M.c ? 10 : 14);
+    let y = M.c ? 66 : 84;
+    ctx.textAlign = 'left';
     ctx.fillStyle = d.primary;
-    ctx.font = 'bold 24px Pretendard, sans-serif';
+    ctx.font = `bold ${M.c ? 22 : 24}px ${C_FONT}`;
     ctx.fillText(d.name, pad, y);
     ctx.fillStyle = d.quiet;
-    ctx.font = '20px Pretendard, sans-serif';
+    ctx.font = `${M.c ? 18 : 20}px ${C_FONT}`;
     ctx.textAlign = 'right';
     ctx.fillText(`${d.dateStr}  |  담당: ${d.teacher}`, W - pad, y);
     ctx.textAlign = 'left';
 
-    y += 50;
+    y += M.c ? 44 : 50;
     ctx.fillStyle = d.primary;
-    ctx.font = '800 42px Pretendard, sans-serif';
+    ctx.font = `800 ${M.c ? 36 : 42}px ${C_FONT}`;
     ctx.fillText('내신 시험 분석 및 코칭 리포트', pad, y);
-    y += 22;
+    y += M.c ? 18 : 22;
     ctx.fillStyle = d.primary;
     ctx.fillRect(pad, y, W - pad * 2, 4);
     ctx.fillRect(pad, y + 9, W - pad * 2, 1.5);
-
-    y += 28;
-    drawStudentStrip(ctx, d, y, 'classic', 102);
-    y += 122;
-
-    const scoreW = 300;
-    const areaX = pad + scoreW;
-    const areaW = W - pad - areaX;
-    const boxH = 236;
-
-    ctx.fillStyle = d.tint;
-    ctx.fillRect(pad, y, scoreW, boxH);
-    ctx.strokeStyle = d.border;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(pad, y, scoreW, boxH);
-    ctx.fillStyle = d.primary;
-    ctx.fillRect(pad, y, scoreW, 5);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = d.quiet;
-    ctx.font = '600 20px Pretendard, sans-serif';
-    ctx.fillText('내신 시험 점수', pad + scoreW / 2, y + 48);
-
-    const scText = String(state.score === '' ? '-' : state.score);
-    ctx.font = '800 68px Pretendard, sans-serif';
-    const sw = ctx.measureText(scText).width;
-    ctx.font = '600 26px Pretendard, sans-serif';
-    const mw = ctx.measureText(` / ${state.maxScore || 100}점`).width;
-    const startX = pad + scoreW / 2 - (sw + mw) / 2;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = d.primary;
-    ctx.font = '800 68px Pretendard, sans-serif';
-    ctx.fillText(scText, startX, y + 138);
-    ctx.fillStyle = d.quiet;
-    ctx.font = '600 26px Pretendard, sans-serif';
-    ctx.fillText(` / ${state.maxScore || 100}점`, startX + sw, y + 138);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = d.primary2;
-    ctx.font = 'bold 21px Pretendard, sans-serif';
-    ctx.fillText(state.delta ? `직전 시험 대비 ${state.delta}` : '꾸준한 성장을 응원합니다', pad + scoreW / 2, y + 196);
-    ctx.textAlign = 'left';
-
-    drawAreaBars(ctx, d, areaX, y, areaW, boxH, 'classic');
-    y += boxH + 30;
-    y = drawWrongs(ctx, d, y, 'classic');
-    drawCoachRow(ctx, d, y, 'classic');
-    drawReportFooter(ctx, d, 'classic');
+    return y + 10.5 + (M.c ? 18 : 20);
   }
 
-  function renderMagazineCanvas(ctx, d) {
-    const { W, H, pad } = d;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, W, H);
-
+  function drawHeaderMagazine(ctx, d, M) {
+    const { W, pad } = d;
     const bx = pad;
-    const by = 56;
+    const by = M.c ? 44 : 56;
     const bw = W - pad * 2;
-    const bh = 208;
+    const bh = M.c ? 176 : 208;
     const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
     grad.addColorStop(0, d.primary);
     grad.addColorStop(1, d.primary2);
-    roundRect(ctx, bx, by, bw, bh, 26, grad);
+    roundRect(ctx, bx, by, bw, bh, M.c ? 20 : 26, grad);
     ctx.save();
     ctx.globalAlpha = 0.12;
     ctx.fillStyle = '#FFFFFF';
@@ -2975,62 +3510,89 @@
     ctx.restore();
 
     ctx.fillStyle = 'rgba(255,255,255,0.86)';
-    ctx.font = 'bold 23px Pretendard, sans-serif';
-    ctx.fillText(d.name, bx + 34, by + 58);
+    ctx.font = `bold ${M.c ? 20 : 23}px ${C_FONT}`;
+    ctx.fillText(d.name, bx + 34, by + (M.c ? 48 : 58));
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 44px Pretendard, sans-serif';
-    ctx.fillText('내신 시험 분석 및 코칭 리포트', bx + 34, by + 126);
+    ctx.font = `800 ${M.titleFont}px ${C_FONT}`;
+    ctx.fillText('내신 시험 분석 및 코칭 리포트', bx + 34, by + (M.c ? 106 : 126));
     ctx.fillStyle = 'rgba(255,255,255,0.86)';
-    ctx.font = '600 21px Pretendard, sans-serif';
+    ctx.font = `600 ${M.c ? 18 : 21}px ${C_FONT}`;
     ctx.textAlign = 'right';
-    ctx.fillText(`${d.dateStr}  |  담당: ${d.teacher}`, bx + bw - 34, by + 174);
+    ctx.fillText(`${d.dateStr}  |  담당: ${d.teacher}`, bx + bw - 34, by + (M.c ? 150 : 174));
     ctx.textAlign = 'left';
+    return by + bh + (M.c ? 18 : 22);
+  }
 
-    let y = by + bh + 22;
-    drawStudentStrip(ctx, d, y, 'magazine', 102);
-    y += 124;
+  // 리포트 전체(헤더 → 학생 정보 → 점수 → 새 3블록/오답/코칭 → 푸터)를 흐름대로 그립니다.
+  // 미리 측정용 캔버스에서 한 번 실행해 내용 높이를 구한 뒤, 실제 캔버스 높이를 정합니다.
+  function renderReportCanvas(ctx, d, design) {
+    const M = canvasMetrics();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, d.W, d.H);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
 
-    const scoreW = 300;
-    const boxH = 226;
-    roundRect(ctx, pad, y, scoreW, boxH, 18, '#FFFFFF');
-    strokeRoundRect(ctx, pad, y, scoreW, boxH, 18, d.primary, 2.5);
-    ctx.fillStyle = d.primary2;
-    ctx.font = '700 20px Pretendard, sans-serif';
-    ctx.fillText('내신 시험 점수', pad + 26, y + 46);
-    ctx.fillStyle = d.primary;
-    ctx.font = '800 66px Pretendard, sans-serif';
-    const scText = String(state.score === '' ? '-' : state.score);
-    ctx.fillText(scText, pad + 26, y + 128);
-    const scMeasure = ctx.measureText(scText).width;
-    ctx.fillStyle = d.quiet;
-    ctx.font = '600 27px Pretendard, sans-serif';
-    ctx.fillText(` / ${state.maxScore || 100}점`, pad + 32 + scMeasure, y + 128);
-    ctx.fillStyle = d.primary2;
-    ctx.font = 'bold 21px Pretendard, sans-serif';
-    ctx.fillText(state.delta ? `직전 시험 대비 ${state.delta}` : '꾸준한 성장을 응원합니다', pad + 26, y + 186);
+    let y;
+    if (design === 'classic') {
+      y = drawHeaderClassic(ctx, d, M);
+      y = drawStudentStrip(ctx, d, y, 'classic', M, M.c ? 14 : 20);
+    } else if (design === 'magazine') {
+      y = drawHeaderMagazine(ctx, d, M);
+      y = drawStudentStrip(ctx, d, y, 'magazine', M, M.c ? 14 : 20);
+    } else {
+      y = drawHeaderModern(ctx, d, M);
+      y = drawStudentStrip(ctx, d, y, 'modern', M, M.c ? 18 : 26);
+    }
+    y = drawScoreRow(ctx, d, y, design, M);
 
-    const areaX = pad + scoreW + 16;
-    const areaW = W - pad - areaX;
-    drawAreaBars(ctx, d, areaX, y, areaW, boxH, 'magazine');
+    d._gapCount = 0;
+    const gap = () => { d._gapCount += 1; return M.gap + (d._gapExtra || 0); };
+    const hasInsight = !!(cleanStr(state.examTrend) || cleanStr(state.strengths));
+    const hasRoadmap = (state.roadmap || []).some(r => cleanStr(r && (r.step || r.detail)));
 
-    y += boxH + 26;
-    drawCoachRow(ctx, d, y, 'magazine');
-    y += 28 + 330 + 58;
-    y = drawWrongs(ctx, d, y, 'magazine');
-    drawReportFooter(ctx, d, 'magazine');
+    if (design === 'magazine') {
+      if (hasInsight) { y += gap(); y = drawInsightRow(ctx, d, y, design, M); }
+      y += gap(); y = drawCoachFlow(ctx, d, y, design, M);
+      y += gap(); y = drawWrongs(ctx, d, y, design, M);
+      if (hasRoadmap) { y += gap(); y = drawRoadmap(ctx, d, y, design, M); }
+    } else {
+      if (hasInsight) { y += gap(); y = drawInsightRow(ctx, d, y, design, M); }
+      y += gap(); y = drawWrongs(ctx, d, y, design, M);
+      if (hasRoadmap) { y += gap(); y = drawRoadmap(ctx, d, y, design, M); }
+      y += gap(); y = drawCoachFlow(ctx, d, y, design, M);
+    }
+    d._contentEnd = y;
+    drawReportFooter(ctx, d, design, M);
   }
 
   $('btnPng').addEventListener('click', () => {
     try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1240;
-      canvas.height = 1754; // A4 150dpi
-      const ctx = canvas.getContext('2d');
       const d = reportCanvasData();
       const design = designKey();
-      if (design === 'classic') renderClassicCanvas(ctx, d);
-      else if (design === 'magazine') renderMagazineCanvas(ctx, d);
-      else renderModernCanvas(ctx, d);
+      const M = canvasMetrics();
+
+      // 1차: 측정용 캔버스에서 자연 높이 확인
+      const scratch = document.createElement('canvas');
+      scratch.width = d.W;
+      scratch.height = 1754;
+      const sctx = scratch.getContext('2d');
+      d.H = 1754;
+      d._gapExtra = 0;
+      renderReportCanvas(sctx, d, design);
+      const contentEnd = d._contentEnd || 0;
+
+      // 2차: A4 높이(1754)를 기본으로, 내용이 길면 잘리지 않게 캔버스를 늘립니다.
+      const H = Math.max(1754, Math.ceil(contentEnd + M.footerBottom + M.footerLineGap + 26));
+      const allowedEnd = H - M.footerBottom - M.footerLineGap - 26;
+      const slack = allowedEnd - contentEnd;
+      d._gapExtra = (slack > 0 && d._gapCount > 0) ? Math.min(56, Math.floor(slack / d._gapCount)) : 0;
+      d.H = H;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = d.W;
+      canvas.height = d.H;
+      const ctx = canvas.getContext('2d');
+      renderReportCanvas(ctx, d, design);
 
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
@@ -3110,7 +3672,7 @@
       $('aiKeyNotice').hidden = true;
       $('aiHint').textContent = 'API 키가 설정되어 있어요. 시험지 사진을 올리고 ✨ AI 자동 분석을 누르세요.';
     } else {
-      $('aiHint').textContent = '시험지 사진을 최대 5장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·코칭 초안을 자동으로 채워 드립니다.';
+      $('aiHint').textContent = '시험지 사진을 최대 5장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 자동으로 채워 드립니다.';
       $('aiKeyNotice').hidden = !$('aiKeyBox').hidden;
     }
   }
@@ -3315,6 +3877,18 @@
     if (txt(r.improve)) state.improve = txt(r.improve);
     if (txt(r.homeCoach)) state.homeCoach = txt(r.homeCoach);
 
+    // AI 분석의 새 3가지 블록도 항상 시험지 기준으로 덮어씁니다.
+    state.examTrend = txt(r.examTrend);
+    state.strengths = txt(r.strengths);
+    if (Array.isArray(r.roadmap)) {
+      state.roadmap = [0, 1, 2].map(i => {
+        const it = r.roadmap[i] && typeof r.roadmap[i] === 'object' ? r.roadmap[i] : {};
+        return { step: txt(it.step), detail: txt(it.detail) };
+      });
+    } else {
+      state.roadmap = [{ step: '', detail: '' }, { step: '', detail: '' }, { step: '', detail: '' }];
+    }
+
     syncFormFromState();
 
     const infoCard = $('basicInfoCard');
@@ -3375,7 +3949,7 @@
       }
 
       applyAiReport(data.report || {});
-      setAiStatus('AI 분석 완료! 학생 정보·영역별 점수·오답노트·코칭 초안을 채웠어요. 내용을 확인하고 필요하면 수정하세요.', 'ok');
+      setAiStatus('AI 분석 완료! 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 채웠어요. 내용을 확인하고 필요하면 수정하세요.', 'ok');
       showToast('AI 분석 결과를 채웠어요');
     } catch (err) {
       const msg = err && err.message ? err.message : 'AI 분석 중 오류가 났어요. 잠시 후 다시 시도해 주세요.';
