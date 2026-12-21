@@ -1772,6 +1772,7 @@
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (!files.length) return;
+    setAiStatus('', '');
     const room = Math.max(0, MAX_PHOTOS - photos.length);
     if (files.length > room) {
       showToast(room === 0 ? `시험지 사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요` : `사진은 최대 ${MAX_PHOTOS}장까지라 ${room}장만 추가했어요`);
@@ -2284,6 +2285,7 @@
     try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
     $('aiKeyInput').value = '';
     setKeyBoxOpen(false);
+    setAiStatus('', '');
     showToast('저장된 API 키를 삭제했어요');
   });
   $('btnKeyShow').addEventListener('click', () => {
