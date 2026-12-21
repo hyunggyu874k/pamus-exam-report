@@ -3585,7 +3585,8 @@
       const H = Math.max(1754, Math.ceil(contentEnd + M.footerBottom + M.footerLineGap + 26));
       const allowedEnd = H - M.footerBottom - M.footerLineGap - 26;
       const slack = allowedEnd - contentEnd;
-      d._gapExtra = (slack > 0 && d._gapCount > 0) ? Math.min(56, Math.floor(slack / d._gapCount)) : 0;
+      // 남는 여백은 섹션 사이 간격에 고르게 분배해 1장이 휑해 보이지 않게 채웁니다(최대 90px).
+      d._gapExtra = (slack > 0 && d._gapCount > 0) ? Math.min(90, Math.floor(slack / d._gapCount)) : 0;
       d.H = H;
 
       const canvas = document.createElement('canvas');
