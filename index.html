@@ -2664,7 +2664,7 @@
     ctx.fillStyle = d.primary;
     ctx.font = 'bold 26px Pretendard, sans-serif';
     ctx.fillText('핵심 오답노트', x, y);
-    y += 18;
+    y += 24;
 
     if (isClassic) {
       ctx.fillStyle = d.primary;
@@ -3015,7 +3015,7 @@
 
     y += boxH + 26;
     drawCoachRow(ctx, d, y, 'magazine');
-    y += 28 + 330 + 32;
+    y += 28 + 330 + 58;
     y = drawWrongs(ctx, d, y, 'magazine');
     drawReportFooter(ctx, d, 'magazine');
   }
