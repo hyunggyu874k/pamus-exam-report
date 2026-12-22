@@ -2288,7 +2288,7 @@
               </div>
               <div class="field">
                 <label for="fAcademySub">지점 · 부제 (선택)</label>
-                <input id="fAcademySub" type="text" placeholder="예: 강남캠퍼스 · 초등 영어" autocomplete="off">
+                <input id="fAcademySub" type="text" placeholder="예: ○○캠퍼스 · 초등 영어" autocomplete="off">
               </div>
             </div>
             <div class="grid-2">
@@ -2304,7 +2304,7 @@
             <div class="grid-2">
               <div class="field">
                 <label for="fAddress">주소</label>
-                <input id="fAddress" type="text" placeholder="예: 서울시 ○○구 ○○로 00" autocomplete="off">
+                <input id="fAddress" type="text" placeholder="예: ○○시·도 ○○구·군 도로명 주소" autocomplete="off">
               </div>
               <div class="field">
                 <label for="fDate">작성일</label>
@@ -2448,7 +2448,7 @@
                   </div>
 
                   <div class="paper-footer">
-                    <span id="pFooterLeft">파머스영어 · 서울시 ○○구 ○○로 00</span>
+                    <span id="pFooterLeft">파머스영어</span>
                     <span id="pFooterRight">문의 02-0000-0000</span>
                   </div>
                 </article>
@@ -2552,7 +2552,7 @@
     subtitle: '',
     teacher: '담당 강사',
     phone: '02-0000-0000',
-    address: '서울시 ○○구 ○○로 00',
+    address: '',
     theme: DEFAULT_THEME,
     design: DEFAULT_DESIGN
   };
@@ -2687,8 +2687,9 @@
     return rep;
   }
 
-  // 예전 기본 학원명. 이 값이 그대로 저장된 브라우저는 아래에서 새 기본값으로 한 번 이전합니다.
+  // 예전 기본 학원명·주소. 이 값이 그대로 저장된 브라우저는 아래에서 새 기본값으로 한 번 이전합니다.
   const LEGACY_DEFAULT_ACADEMY = '파머스영어 길음캠퍼스';
+  const LEGACY_DEFAULT_ADDRESS = '서울시 ○○구 ○○로 00';
 
   let cfg = defaultConfig();
   try {
@@ -2699,8 +2700,18 @@
         cfg = Object.assign(defaultConfig(), saved);
         // 예전 기본값('파머스영어 길음캠퍼스')이 자동 저장돼 있던 경우만 새 기본값 '파머스영어'로 이전
         // (사용자가 직접 입력·저장한 다른 학원명·부제는 그대로 보존)
+        let migrated = false;
         if (cleanStr(cfg.academy) === LEGACY_DEFAULT_ACADEMY) {
           cfg.academy = DEFAULT_CFG.academy;
+          migrated = true;
+        }
+        // 예전 주소 기본값('서울시 ○○구 ○○로 00')이 그대로 저장돼 있던 경우만 빈 값으로 이전
+        // (사용자가 직접 입력한 실제 주소는 전국 어디든 그대로 보존)
+        if (cleanStr(cfg.address) === LEGACY_DEFAULT_ADDRESS) {
+          cfg.address = DEFAULT_CFG.address;
+          migrated = true;
+        }
+        if (migrated) {
           try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
         }
       }
@@ -3220,7 +3231,7 @@
 
     const addr = cleanStr(cfg.address);
     const phone = cleanStr(cfg.phone);
-    $('pFooterLeft').textContent = addr ? `${name} · ${addr}` : name;
+    $('pFooterLeft').textContent = [name, addr].filter(Boolean).join(' · ');
     $('pFooterRight').textContent = phone ? `문의 ${phone}` : '';
 
     // Speak 스타일: 1단계 업로드 카드 · 2단계 분석 하이라이트 · 3단계 요약형 카드
@@ -3996,7 +4007,7 @@
     ctx.fillRect(pad, fy - M.footerLineGap - 4, W - pad * 2, 2);
     ctx.fillStyle = d.quiet;
     ctx.font = `${M.footerFont}px ${C_FONT}`;
-    ctx.fillText(d.addr ? `${d.name} · ${d.addr}` : d.name, pad, fy);
+    ctx.fillText([d.name, d.addr].filter(Boolean).join(' · '), pad, fy);
     ctx.textAlign = 'right';
     ctx.fillText(d.phone ? `문의 ${d.phone}` : '', W - pad, fy);
     ctx.textAlign = 'left';
