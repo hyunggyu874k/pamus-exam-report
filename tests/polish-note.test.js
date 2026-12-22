@@ -226,6 +226,7 @@ test('buildPrompt: 메모·말투 방향·이름 조사·AI 티 금지 규칙이
   assert.match(p, /어휘력이 향상했고 스피킹이 자연스러움/);
   assert.match(p, /칭찬·격려형/);
   assert.match(p, /김서준이가/);
+  assert.match(p, /딱 1회만 부르고/);
   assert.match(p, /학년: 중2/);
   // AI 티 금지 규칙
   assert.match(p, /빛나는 미래/);

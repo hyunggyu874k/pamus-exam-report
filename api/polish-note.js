@@ -169,7 +169,7 @@ function buildPrompt({ memo, tone, studentName, grade }) {
   lines.push('[학생 정보]');
   if (name) {
     lines.push(`- 학생 이름: ${name}`);
-    lines.push(`- 이름을 문장에 부를 때는 "${nameWithJosa(name)}"처럼 받침에 맞는 조사를 붙여 자연스럽게 1회만 부릅니다.`);
+    lines.push(`- 이름은 문장 전체에서 "${nameWithJosa(name)}" 형태로 딱 1회만 부르고, 이름을 줄인 표현으로 다시 부르거나 반복하지 않습니다.`);
   } else {
     lines.push('- 학생 이름: 없음 (이름이나 "학생"이라는 말을 억지로 넣지 않습니다)');
   }
