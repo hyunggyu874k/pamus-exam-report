@@ -1,0 +1,31 @@
+{
+  "name": "파머스영어 내신 리포트",
+  "short_name": "내신 리포트",
+  "description": "시험지 사진만 올리면 AI 자동 분석부터 A4 1장 학부모 리포트·PDF·카톡 이미지 저장까지 1분 완성",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0F2942",
+  "theme_color": "#0F2942",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
