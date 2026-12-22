@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>파머스영어 길음캠퍼스 내신 리포트</title>
+<title>파머스영어 내신 리포트</title>
 <meta name="description" content="시험지 사진만 올리면 AI 자동 분석부터 A4 1장 학부모 리포트·PDF·카톡 이미지 저장까지 1분 완성">
 <meta property="og:type" content="website">
 <meta property="og:title" content="파머스영어 내신 리포트">
@@ -1603,7 +1603,7 @@
   <div class="brand-row">
     <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-file-text"></use></svg></span>
     <div style="min-width:0">
-      <div class="brand-title" id="brandTitle">파머스영어 길음캠퍼스 내신 리포트</div>
+      <div class="brand-title" id="brandTitle">파머스영어 내신 리포트</div>
       <div class="brand-sub">학부모 발송용 1장 분석 보고서</div>
     </div>
   </div>
@@ -1886,11 +1886,11 @@
       <div class="grid-2">
         <div class="field">
           <label>학원명</label>
-          <input id="fAcademy" type="text" placeholder="예: 파머스영어 길음캠퍼스" autocomplete="off">
+          <input id="fAcademy" type="text" placeholder="예: 파머스영어" autocomplete="off">
         </div>
         <div class="field">
           <label>지점 · 부제 (선택)</label>
-          <input id="fAcademySub" type="text" placeholder="예: 길음캠퍼스 · 초등 영어" autocomplete="off">
+          <input id="fAcademySub" type="text" placeholder="예: 강남캠퍼스 · 초등 영어" autocomplete="off">
         </div>
       </div>
       <div class="grid-2">
@@ -1952,7 +1952,7 @@
         <article class="paper" id="reportPaper">
           <div class="paper-header">
             <div>
-              <div class="paper-academy" id="pAcademy">파머스영어 길음캠퍼스</div>
+              <div class="paper-academy" id="pAcademy">파머스영어</div>
               <h1 class="paper-title">내신 시험 분석 및 코칭 리포트</h1>
             </div>
             <div class="paper-meta-right">
@@ -2041,7 +2041,7 @@
           </div>
 
           <div class="paper-footer">
-            <span id="pFooterLeft">파머스영어 길음캠퍼스 · 서울시 ○○구 ○○로 00</span>
+            <span id="pFooterLeft">파머스영어 · 서울시 ○○구 ○○로 00</span>
             <span id="pFooterRight">문의 02-0000-0000</span>
           </div>
         </article>
@@ -2107,7 +2107,7 @@
   const DEFAULT_DESIGN = 'modern';
 
   const DEFAULT_CFG = {
-    academy: '파머스영어 길음캠퍼스',
+    academy: '파머스영어',
     subtitle: '',
     teacher: '담당 강사',
     phone: '02-0000-0000',
@@ -2246,12 +2246,23 @@
     return rep;
   }
 
+  // 예전 기본 학원명. 이 값이 그대로 저장된 브라우저는 아래에서 새 기본값으로 한 번 이전합니다.
+  const LEGACY_DEFAULT_ACADEMY = '파머스영어 길음캠퍼스';
+
   let cfg = defaultConfig();
   try {
     const rawCfg = localStorage.getItem(CFG_KEY);
     if (rawCfg) {
       const saved = JSON.parse(rawCfg);
-      if (saved && typeof saved === 'object') cfg = Object.assign(defaultConfig(), saved);
+      if (saved && typeof saved === 'object') {
+        cfg = Object.assign(defaultConfig(), saved);
+        // 예전 기본값('파머스영어 길음캠퍼스')이 자동 저장돼 있던 경우만 새 기본값 '파머스영어'로 이전
+        // (사용자가 직접 입력·저장한 다른 학원명·부제는 그대로 보존)
+        if (cleanStr(cfg.academy) === LEGACY_DEFAULT_ACADEMY) {
+          cfg.academy = DEFAULT_CFG.academy;
+          try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        }
+      }
     }
   } catch (e) {}
 
