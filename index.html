@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파머스영어 길음캠퍼스 내신 리포트</title>
+<meta name="description" content="시험지 사진만 올리면 AI 자동 분석부터 A4 1장 학부모 리포트·PDF·카톡 이미지 저장까지 1분 완성">
+<meta property="og:type" content="website">
+<meta property="og:title" content="파머스영어 내신 리포트">
+<meta property="og:description" content="시험지 사진만 올리면 AI 자동 분석부터 A4 1장 학부모 리포트·PDF·카톡 이미지 저장까지 1분 완성">
+<meta property="og:url" content="https://pamus-exam-report.vercel.app/">
+<meta property="og:image" content="https://pamus-exam-report.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="파머스영어 내신 리포트 미리보기 이미지">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="파머스영어 내신 리포트">
+<meta name="twitter:description" content="시험지 사진만 올리면 AI 자동 분석부터 A4 1장 학부모 리포트·PDF·카톡 이미지 저장까지 1분 완성">
+<meta name="twitter:image" content="https://pamus-exam-report.vercel.app/og-image.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23143A2F%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 transform=%22translate%283.2 3.2%29 scale%280.733%29%22%3E%3Cpath d=%22M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z%22/%3E%3Cpath d=%22M14 2v5a1 1 0 0 0 1 1h5%22/%3E%3Cpath d=%22M16 13H8%22/%3E%3Cpath d=%22M16 17H8%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
@@ -249,6 +262,28 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+  }
+  .sample-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 8px 10px 8px 14px;
+    margin-bottom: 14px;
+  }
+  .sample-bar-text {
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .sample-bar .chip {
+    flex-shrink: 0;
+    background: var(--accent-soft);
+    color: var(--accent);
   }
   .academy-card {
     border: 1px solid rgba(30, 107, 82, 0.16);
@@ -1589,6 +1624,10 @@
 <main class="workspace">
   <!-- LEFT: EDIT PANE -->
   <section class="pane" id="editPane">
+    <div class="sample-bar" id="sampleBar">
+      <span class="sample-bar-text" id="sampleBarText">빈 화면에서 시작해요. 예시 학생 데이터로 미리보기·디자인을 먼저 체험해 볼 수 있어요.</span>
+      <button class="chip" id="btnSample" type="button">예시 채우기</button>
+    </div>
     <!-- 1. Exam Photos -->
     <div class="card">
       <div class="card-head">
@@ -1659,7 +1698,6 @@
           <svg class="glyph" aria-hidden="true"><use href="#glyph-user"></use></svg>
           학생 · 시험 기본 정보
         </div>
-        <button class="chip" id="btnSample" type="button">예시 채우기</button>
       </div>
       <div class="grid-2">
         <div class="field">
@@ -1675,6 +1713,7 @@
         <div class="field">
           <label>학년</label>
           <select id="fGrade">
+            <option value="">학년 선택</option>
             <option value="초5">초5</option>
             <option value="초6">초6</option>
             <option value="중1">중1</option>
@@ -1916,27 +1955,27 @@
           <div class="student-strip">
             <div>
               <div class="s-cell-label">학생 이름</div>
-              <div class="s-cell-val" id="pName">김서준</div>
+              <div class="s-cell-val" id="pName">이름 미입력</div>
             </div>
             <div>
               <div class="s-cell-label">학교 · 학년</div>
-              <div class="s-cell-val" id="pSchoolGrade">길음중학교 · 중2</div>
+              <div class="s-cell-val" id="pSchoolGrade">학교·학년 미입력</div>
             </div>
             <div>
               <div class="s-cell-label">시험 시기</div>
-              <div class="s-cell-val" id="pPeriod">2026년 2학기 기말고사</div>
+              <div class="s-cell-val" id="pPeriod">시험 시기 미입력</div>
             </div>
             <div>
               <div class="s-cell-label">종합 성취</div>
-              <div class="s-cell-val" id="pLevel">우수 (상위권)</div>
+              <div class="s-cell-val" id="pLevel">-</div>
             </div>
           </div>
 
           <div class="paper-score-row">
             <div class="score-box">
               <div class="score-box-label">내신 시험 점수</div>
-              <div class="score-box-num" id="pScore">92 <span>/ 100점</span></div>
-              <div class="score-delta" id="pDelta">직전 시험 대비 +6점</div>
+              <div class="score-box-num" id="pScore">- <span>/ 100점</span></div>
+              <div class="score-delta" id="pDelta">꾸준한 성장 응원합니다</div>
             </div>
             <div class="area-box">
               <div class="p-sec-title">영역별 정답률</div>
@@ -2138,18 +2177,18 @@
       id: 'rep_' + Date.now(),
       name: '',
       school: '',
-      grade: '중2',
-      period: '2026년 2학기 기말고사',
+      grade: '',
+      period: '',
       score: '',
       maxScore: 100,
       delta: '',
       date: todayStr(),
       compact: false,
       areas: {
-        vocab: { correct: 0, total: 5 },
-        grammar: { correct: 0, total: 5 },
-        reading: { correct: 0, total: 10 },
-        writing: { correct: 0, total: 5 }
+        vocab: { correct: 0, total: 0 },
+        grammar: { correct: 0, total: 0 },
+        reading: { correct: 0, total: 0 },
+        writing: { correct: 0, total: 0 }
       },
       wrongs: [
         { num: '', area: '어법', reason: '개념 부족', note: '' }
@@ -2164,6 +2203,22 @@
       improve: '',
       homeCoach: ''
     };
+  }
+
+  // 입력 중인 내용이 있는지 확인합니다. (예시 채우기로 덮어쓰기 전 확인용)
+  function hasReportContent(rep) {
+    if (!rep || typeof rep !== 'object') return false;
+    const t = (v) => cleanStr(v);
+    if (t(rep.name) || t(rep.school) || t(rep.grade) || t(rep.period) || t(rep.delta) ||
+      t(rep.examTrend) || t(rep.strengths) || t(rep.improve) || t(rep.homeCoach)) return true;
+    if (rep.score !== '' && rep.score !== null && rep.score !== undefined) return true;
+    if (rep.areas && AREAS.some(a => {
+      const v = rep.areas[a.key] || {};
+      return Number(v.correct) > 0 || Number(v.total) > 0;
+    })) return true;
+    if (Array.isArray(rep.wrongs) && rep.wrongs.some(w => t(w && w.num) || t(w && w.note))) return true;
+    if (Array.isArray(rep.roadmap) && rep.roadmap.some(r => t(r && r.step) || t(r && r.detail))) return true;
+    return false;
   }
 
   // 예전에 저장된 리포트이나 AI 응답에 새 블록이 없어도 안전하게 보정합니다.
@@ -2249,7 +2304,16 @@
   }
 
   let currentId = localStorage.getItem(CUR_KEY);
-  let state = ensureExtraFields((currentId && loadReportById(currentId)) || sampleReport());
+  let state = currentId ? loadReportById(currentId) : null;
+  if (!state) {
+    // 저장된 학생 기록이 있으면 가장 최근 목록 항목을 그대로 불러오고, 없을 때만 빈 화면으로 시작합니다.
+    const saved = getIndex();
+    for (const item of saved) {
+      const rep = item && item.id ? loadReportById(item.id) : null;
+      if (rep) { state = rep; currentId = item.id; break; }
+    }
+  }
+  state = ensureExtraFields(state || emptyReport());
   let photos = []; // session-only image previews { name, url, file }
   let aiKey = '';
   try { aiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) {}
@@ -2391,7 +2455,7 @@
     ensureExtraFields(state);
     $('fName').value = state.name || '';
     $('fSchool').value = state.school || '';
-    $('fGrade').value = state.grade || '중2';
+    $('fGrade').value = state.grade || '';
     $('fPeriod').value = state.period || '';
     $('fScore').value = state.score !== undefined ? state.score : '';
     $('fMaxScore').value = state.maxScore || 100;
@@ -2617,10 +2681,18 @@
     }
     $('pDate').textContent = state.date || todayStr();
     $('pTeacher').textContent = `담당: ${cleanStr(cfg.teacher) || DEFAULT_CFG.teacher}`;
-    $('pName').textContent = state.name || '학생 이름';
-    $('pSchoolGrade').textContent = [state.school || '학교명', state.grade || ''].filter(Boolean).join(' · ');
-    $('pPeriod').textContent = state.period || '시험 시기';
+    $('pName').textContent = state.name || '이름 미입력';
+    const schoolGrade = [cleanStr(state.school), cleanStr(state.grade)].filter(Boolean).join(' · ');
+    $('pSchoolGrade').textContent = schoolGrade || '학교·학년 미입력';
+    $('pPeriod').textContent = state.period || '시험 시기 미입력';
     $('pLevel').textContent = computeLevel(state.score, state.maxScore);
+
+    const sampleBarText = $('sampleBarText');
+    if (sampleBarText) {
+      sampleBarText.textContent = state.id && state.id.startsWith('sample_')
+        ? '예시 데이터가 채워져 있어요. 저장하면 새 학생 리포트로 보관돼요.'
+        : '빈 화면에서 시작해요. 예시 학생 데이터로 미리보기·디자인을 먼저 체험해 볼 수 있어요.';
+    }
 
     const sc = state.score === '' ? '-' : state.score;
     const mx = state.maxScore || 100;
@@ -2638,7 +2710,7 @@
       r.innerHTML = `
         <div style="font-weight:700">${a.label}</div>
         <div class="p-bar-track"><div class="p-bar-fill" style="width:${pct}%"></div></div>
-        <div class="p-bar-val">${v.correct}/${v.total} (${pct}%)</div>
+        <div class="p-bar-val">${v.total > 0 ? `${v.correct}/${v.total} (${pct}%)` : '미입력'}</div>
       `;
       barWrap.appendChild(r);
     });
@@ -2772,6 +2844,7 @@
     });
     saveIndex(list.slice(0, 40));
     renderSavedList();
+    renderPreview();
     showToast('리포트를 저장했어요');
   });
 
@@ -2782,6 +2855,11 @@
   });
 
   $('btnSample').addEventListener('click', () => {
+    const isSample = !!(state.id && state.id.startsWith('sample_'));
+    if (!isSample && (hasReportContent(state) || (state.id && loadReportById(state.id)))) {
+      const ok = window.confirm('지금 입력 중인 내용이 있어요. 예시 데이터로 바꿀까요?\n저장해 둔 학생 리포트는 그대로 남습니다.');
+      if (!ok) return;
+    }
     state = sampleReport();
     syncFormFromState();
     showToast('예시 데이터를 채웠어요');
@@ -2954,6 +3032,11 @@
     return y + h + (afterGap != null ? afterGap : M.gap);
   }
 
+  // 영역별 성취도 수치 텍스트 (미입력이면 '미입력')
+  function areaStatText(v, pct) {
+    return v.total > 0 ? `${v.correct}/${v.total} (${pct}%)` : '미입력';
+  }
+
   function drawAreaBars(ctx, d, x, y, w, h, style, M) {
     if (style === 'classic') {
       const bandH = M.c ? 36 : 44;
@@ -2996,7 +3079,7 @@
         ctx.textAlign = 'right';
         ctx.fillStyle = d.text;
         ctx.font = `bold ${M.c ? 17 : 20}px ${C_FONT}`;
-        ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, x + w - 26, ry);
+        ctx.fillText(areaStatText(v, pct), x + w - 26, ry);
         ctx.textAlign = 'left';
       });
       return;
@@ -3025,7 +3108,7 @@
         ctx.textAlign = 'right';
         ctx.fillStyle = d.text;
         ctx.font = `bold ${M.c ? 17 : 20}px ${C_FONT}`;
-        ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, x + w - 26, ry);
+        ctx.fillText(areaStatText(v, pct), x + w - 26, ry);
         ctx.textAlign = 'left';
       });
       return;
@@ -3053,7 +3136,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = d.text;
       ctx.font = `bold ${M.c ? 18 : 21}px ${C_FONT}`;
-      ctx.fillText(`${v.correct}/${v.total} (${pct}%)`, x + w - 28, ry);
+      ctx.fillText(areaStatText(v, pct), x + w - 28, ry);
       ctx.textAlign = 'left';
     });
   }
