@@ -1,6 +1,6 @@
 /**
  * POST /api/analyze
- * 시험지 사진(최대 5장)을 Google Gemini API로 분석해
+ * 시험지 사진(최대 8장)을 Google Gemini API로 분석해
  * 파머스영어 내신 리포트(app)의 데이터 구조와 1:1로 맞는 JSON을 반환합니다.
  *
  * API 키 우선순위
@@ -13,7 +13,7 @@ const MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim() || 'g
 // Gemini 2.5 계열만 thinkingBudget: 0(사고 토큰 끄기)을 허용합니다. 3.x 이상에 보내면 400 INVALID_ARGUMENT가 납니다.
 const SUPPORTS_THINKING_BUDGET_ZERO = /^gemini-2\.5/i.test(MODEL);
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const MAX_IMAGES = 5;
+const MAX_IMAGES = 8;
 // Vercel Functions 요청 본문 한도는 4.5MB입니다. JSON·여유분을 남기고 base64 문자 수를 제한합니다.
 const MAX_TOTAL_BASE64_CHARS = 4_300_000;
 const GEMINI_TIMEOUT_MS = 55_000;
@@ -100,7 +100,7 @@ const REPORT_SCHEMA = {
   propertyOrdering: ['name', 'school', 'grade', 'period', 'score', 'maxScore', 'delta', 'areas', 'wrongs', 'improve', 'homeCoach', 'examTrend', 'strengths', 'roadmap']
 };
 
-const PROMPT = `당신은 한국 학원의 영어 내신 분석 담당 교사입니다. 첨부한 시험지 사진(여러 장일 수 있음)을 꼼꼼히 읽고, 학부모님께 발송할 1장 내신 분석·코칭 리포트 JSON을 작성하세요.
+const PROMPT = `당신은 한국 학원의 영어 내신 분석 담당 교사입니다. 첨부한 시험지 사진(여러 장, 최대 8장)을 꼼꼼히 읽고, 학부모님께 발송할 1장 내신 분석·코칭 리포트 JSON을 작성하세요.
 
 [사진 판독 규칙]
 1. 사진에서 확인되는 정보만 사실대로 추출합니다. 보이지 않는 학생 이름·학교·직전 점수는 지어내지 말고 빈 문자열("")로 둡니다.

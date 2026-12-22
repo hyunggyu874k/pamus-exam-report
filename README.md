@@ -7,7 +7,7 @@
 ## 주요 기능
 
 - **편집하기 / 1장 미리보기 탭** — 모바일에서는 탭으로 전환, 넓은 화면에서는 좌우 분할
-- **시험지 사진 첨부 (최대 5장)** — 사진 여러 장을 올려 보면서 오답노트를 입력 (사진은 현재 브라우저 세션에서만 미리보기로 유지되며, `✨ AI 자동 분석`을 누른 경우에만 압축되어 서버와 Google Gemini API로 전송됨)
+- **시험지 사진 첨부 (최대 8장)** — 사진 여러 장을 올려 보면서 오답노트를 입력 (사진은 현재 브라우저 세션에서만 미리보기로 유지되며, `✨ AI 자동 분석`을 누른 경우에만 압축되어 서버와 Google Gemini API로 전송됨)
 - **✨ AI 자동 분석 (Gemini)** — 시험지 사진을 분석해 학생·시험 정보, 영역별 맞은 수/전체 문항, 핵심 오답노트, 출제 경향·강점 칭찬·3단계 학습 로드맵, 보완 전략·가정 코칭 초안을 자동 입력. 결과는 수정 후 저장·PDF/PNG로 내보낼 수 있음
 - **API 키 간편 설정 (BYOK)** — 무료 Gemini API 키를 앱 안에서 한 번 입력하면 이 브라우저(`localStorage`)에만 저장. 다른 학원 원장님도 각자 본인 키로 바로 사용 가능
 - **학생 · 시험 기본 정보** — 이름, 학교, 학년, 시험 시기, 획득 점수/만점, 직전 대비 점수 변화
@@ -26,7 +26,7 @@
 ## 사용 방법
 
 1. 상단 **새 학생** 버튼으로 빈 리포트를 열고, **예시 채우기**로 예시 데이터를 확인할 수 있습니다.
-2. **시험지 사진** 카드에서 사진을 최대 5장까지 올리고, 처음 한 번은 **API 키 설정**에서 Gemini API 키를 입력한 뒤 **✨ AI 자동 분석**을 누르면 자동으로 초안이 채워집니다. (AI 초안은 확인 후 자유롭게 수정하세요.)
+2. **시험지 사진** 카드에서 사진을 최대 8장까지 올리고, 처음 한 번은 **API 키 설정**에서 Gemini API 키를 입력한 뒤 **✨ AI 자동 분석**을 누르면 자동으로 초안이 채워집니다. (AI 초안은 확인 후 자유롭게 수정하세요.)
 3. 편집 화면에서 학생·시험 정보, 영역별 맞은 수, 오답노트, 코칭 문구를 확인·수정합니다.
 4. **저장**을 누르면 학생별로 저장되고, 왼쪽 아래 **저장된 학생 리포트** 목록에서 다시 불러올 수 있습니다.
 5. **1장 미리보기** 탭에서 결과를 확인하고 **PDF / 인쇄** 또는 **카톡용 이미지(PNG) 저장**을 누릅니다.
@@ -74,12 +74,12 @@ pamus-exam-report/
 ## AI 자동 분석 API (`/api/analyze`)
 
 - **엔드포인트**: `POST /api/analyze`
-  - 요청 예: `{ "images": ["data:image/jpeg;base64,...", ...], "apiKey": "AIza..." }` (사진 최대 5장, `apiKey`는 선택)
+  - 요청 예: `{ "images": ["data:image/jpeg;base64,...", ...], "apiKey": "AIza..." }` (사진 최대 8장, `apiKey`는 선택)
   - `GET /api/analyze`는 함수 상태 확인용 JSON(`ok`, `model`, `hasServerKey` 등)을 반환합니다.
 - **API 키 우선순위**: Vercel 환경변수 `GEMINI_API_KEY` → 요청 본문의 `apiKey`(앱에서 입력한 BYOK 키). 둘 다 없으면 `400` `{"ok":false,"code":"NO_API_KEY","error":"API 키를 설정해 주세요."}`를 반환합니다.
 - **모델**: 기본 `gemini-3.5-flash-lite` (환경변수 `GEMINI_MODEL`로 변경 가능 · Gemini 2.5 계열은 `thinkingBudget: 0` 자동 적용)
 - **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`, `examTrend`(출제 경향·난이도), `strengths`(강점 칭찬), `roadmap`(`step`·`detail` 3단계 배열)
-- **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축해 요청 본문이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다.
+- **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축(8장 합계 원본 약 2.5MB 이하)해 요청 본문(base64 약 3.33MB)이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다. 서버도 base64 합계 4.3MB 초과 요청은 `413 PAYLOAD_TOO_LARGE`로 막습니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
 
 ## 로컬에서 실행

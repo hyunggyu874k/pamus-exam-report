@@ -1574,7 +1574,7 @@
           <svg class="glyph" aria-hidden="true"><use href="#glyph-camera"></use></svg>
           시험지 사진 (참고 · 분석용)
         </div>
-        <span class="card-note" id="photoCountNote">0장 첨부 · 최대 5장</span>
+        <span class="card-note" id="photoCountNote">0장 첨부 · 최대 8장</span>
       </div>
       <label class="upload-zone" for="photoInput">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
@@ -1599,7 +1599,7 @@
             <span id="keyBtnLabel">API 키 설정</span>
           </button>
         </div>
-        <div class="ai-hint" id="aiHint">시험지 사진을 최대 5장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 자동으로 채워 드립니다.</div>
+        <div class="ai-hint" id="aiHint">시험지 사진을 최대 8장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 자동으로 채워 드립니다.</div>
         <div class="ai-key-notice" id="aiKeyNotice">
           <span>처음 한 번만 Gemini API 키를 입력하면 바로 쓸 수 있어요.</span>
           <button type="button" id="btnNoticeKey">키 입력</button>
@@ -1989,7 +1989,7 @@
   const ITEM_PREFIX = 'pamus_report_v1_';
   const CUR_KEY = 'pamus_current_id_v1';
   const AI_KEY_STORAGE = 'pamus_gemini_key_v1';
-  const MAX_PHOTOS = 5;
+  const MAX_PHOTOS = 8;
 
   const AREAS = [
     { key: 'vocab', label: '어휘' },
@@ -3673,7 +3673,7 @@
       $('aiKeyNotice').hidden = true;
       $('aiHint').textContent = 'API 키가 설정되어 있어요. 시험지 사진을 올리고 ✨ AI 자동 분석을 누르세요.';
     } else {
-      $('aiHint').textContent = '시험지 사진을 최대 5장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 자동으로 채워 드립니다.';
+      $('aiHint').textContent = '시험지 사진을 최대 8장까지 올린 뒤 누르면 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 자동으로 채워 드립니다.';
       $('aiKeyNotice').hidden = !$('aiKeyBox').hidden;
     }
   }
@@ -3805,7 +3805,8 @@
   }
 
   async function prepareImagesForAI(targetPhotos) {
-    // 원본 합계 약 2.5MB 이하로 압축 → base64 약 3.3MB (Vercel 4.5MB 요청 한도 안전)
+    // 8장까지 원본 합계 약 2.5MB 이하(장당 약 312KB)로 압축 → base64 약 3.33MB
+    // (Vercel 요청 본문 4.5MB 한도·서버 MAX_TOTAL_BASE64_CHARS 4.3M 안쪽)
     const totalRawBudget = 2_500_000;
     const count = targetPhotos.length;
     const perBudget = Math.max(220_000, Math.floor(totalRawBudget / Math.max(1, count)));
