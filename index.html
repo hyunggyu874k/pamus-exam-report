@@ -1048,7 +1048,7 @@
   .sp-ck svg { width: 13px; height: 13px; }
   .sp-rt { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; line-height: 1.3; }
   .sp-rd { margin-top: 2px; font-size: 12.5px; font-weight: 500; color: #6B7698; letter-spacing: -0.02em; line-height: 1.4; }
-  .sp-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid #F1F4FA; text-align: center; font-size: 11.5px; font-weight: 600; color: #98A2C0; line-height: 1.5; }
+  .sp-foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid #F1F4FA; text-align: center; font-size: 11.5px; font-weight: 600; color: #98A2C0; line-height: 1.5; }
 
   /* Bottom action bar (발송) */
   .action-bar {
@@ -4938,7 +4938,8 @@
     const metaBits = [];
     if (s.lost != null) metaBits.push(`총 ${s.lost}점 감점`);
     if (s.total > 0) metaBits.push(`${s.total}문항 중 ${s.correct}문항 정답`);
-    const footBits = [`${acad} 중등내신`];
+    const acadLabel = /중등내신|고등내신|초등내신|내신/.test(acad) ? acad : `${acad} 중등내신`;
+    const footBits = [acadLabel];
     if (cleanStr(cfg.address)) footBits.push(cleanStr(cfg.address));
     if (cleanStr(cfg.phone)) footBits.push(`문의 ${cleanStr(cfg.phone)}`);
     return {
@@ -5346,7 +5347,7 @@
         }
         y += blockH;
       });
-      y += 8;
+      y += 20;
     }
 
     // ---- footer ----
