@@ -379,7 +379,9 @@ function normalizeReport(raw) {
     homeCoach,
     examTrend,
     strengths,
-    roadmap
+    roadmap,
+    // 담당 선생님 한마디는 AI가 지어내지 않는 선택 필드입니다. 선생님이 앱에서 직접 작성하므로 항상 빈 문자열로 반환합니다.
+    teacherNote: ''
   };
 }
 

@@ -821,6 +821,18 @@
   .edit-caret { flex-shrink: 0; width: 18px; height: 18px; position: relative; transition: transform 180ms ease; }
   .edit-caret::before { content: ""; position: absolute; left: 4px; top: 5px; width: 8px; height: 8px; border-right: 2px solid #8B95B3; border-bottom: 2px solid #8B95B3; transform: rotate(45deg); }
   .edit-card[open] .edit-caret { transform: rotate(180deg); }
+  /* 담당 선생님 한마디 편집 카드 (따뜻한 크림 톤) */
+  .edit-card.teacher-card { border-color: #F5DFC0; background: #FFFDF8; }
+  .edit-card.teacher-card > summary { background: #FFF9F0; }
+  .edit-card.teacher-card[open] > summary { border-bottom-color: #F5DFC0; }
+  .edit-card.teacher-card .edit-ic { background: #FFE9C7; color: #B45309; }
+  .edit-card.teacher-card .edit-t { color: #4A3520; }
+  .edit-card.teacher-card .edit-note { color: #B4690E; }
+  .edit-card.teacher-card .edit-body { padding: 14px 16px 16px; }
+  .teacher-note-help { margin: 0 0 10px; padding: 9px 11px; border-radius: 12px; background: #FFF3DF; font-size: 12px; line-height: 1.55; font-weight: 600; color: #7C4A12; word-break: keep-all; }
+  .teacher-chip-row { margin-bottom: 0; }
+  .teacher-chip-row .chip { background: #FFF3DF; color: #7C4A12; border: 1px solid #F5DFC0; }
+  .teacher-chip-row .chip.active { background: #D97706; border-color: #D97706; color: #fff; }
   .edit-body { padding: 16px; }
   .edit-body .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .edit-body .card-title { font-size: 14px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 6px; }
@@ -1048,6 +1060,12 @@
   .sp-ck svg { width: 13px; height: 13px; }
   .sp-rt { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; line-height: 1.3; }
   .sp-rd { margin-top: 2px; font-size: 12.5px; font-weight: 500; color: #6B7698; letter-spacing: -0.02em; line-height: 1.4; }
+  /* 담당 선생님 한마디 — 따뜻한 크림·피치 편지 카드 (비어 있으면 숨김) */
+  .sp-note { margin-top: 16px; border-radius: 18px; padding: 14px 16px 13px; background: #FFF9F0; border: 1.5px solid #F5DFC0; }
+  .sp-note-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #D97706; letter-spacing: -0.01em; }
+  .sp-note-ic { font-size: 13px; line-height: 1; }
+  .sp-note-body { margin-top: 7px; font-size: 14px; line-height: 1.55; font-weight: 600; color: #4A3520; letter-spacing: -0.02em; white-space: pre-line; overflow-wrap: anywhere; }
+  .sp-note-sign { margin-top: 7px; text-align: right; font-size: 11.5px; font-weight: 700; color: #B4690E; }
   .sp-foot { margin-top: 24px; padding-top: 10px; border-top: 1px solid #F1F4FA; text-align: center; font-size: 11.5px; font-weight: 600; color: #98A2C0; line-height: 1.5; }
 
   /* Bottom action bar (발송) */
@@ -1577,6 +1595,26 @@
   }
   .paper.compact .coach-body { font-size: 11.5px; line-height: 1.42; }
 
+  /* 담당 선생님 한마디 — 따뜻한 크림·피치 편지 카드 (비어 있으면 숨김) */
+  .teacher-note {
+    margin-top: 14px;
+    padding: 12px 14px 11px;
+    background: #FFF9F0;
+    border: 1.5px solid #F5DFC0;
+    border-left: 4px solid #D97706;
+    border-radius: 12px;
+    color: #4A3520;
+  }
+  .teacher-note[hidden] { display: none !important; }
+  .teacher-note-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #D97706; letter-spacing: -0.01em; }
+  .teacher-note-ic { font-size: 13px; line-height: 1; }
+  .teacher-note-body { margin-top: 6px; font-size: 12.5px; line-height: 1.55; font-weight: 600; color: #4A3520; white-space: pre-line; overflow-wrap: anywhere; }
+  .teacher-note-sign { margin-top: 6px; text-align: right; font-size: 11px; font-weight: 700; color: #B4690E; }
+  .paper.compact .teacher-note { margin-top: 10px; padding: 9px 11px 8px; }
+  .paper.compact .teacher-note-body { font-size: 11.5px; line-height: 1.42; }
+  .paper.compact .teacher-note-sign { margin-top: 4px; font-size: 10.5px; }
+  .paper[data-design="classic"] .teacher-note { border-radius: 0; border-left-width: 1.5px; border-top: 3px solid #D97706; }
+
   .paper-footer {
     margin-top: 14px;
     padding-top: 10px;
@@ -1798,8 +1836,13 @@
     color: var(--rpt-primary);
   }
   .paper[data-design="magazine"] .wrong-table td { border-bottom: 1px solid var(--rpt-tint-2); }
-  .paper[data-design="magazine"] .paper-footer {
+  .paper[data-design="magazine"] .teacher-note {
     order: 8;
+    margin: 0 28px;
+    border-radius: 16px;
+  }
+  .paper[data-design="magazine"] .paper-footer {
+    order: 9;
     margin: 0 28px;
     border-top: 1px solid var(--rpt-tint-2);
   }
@@ -1809,6 +1852,7 @@
   .paper.compact[data-design="magazine"] .coaching-grid,
   .paper.compact[data-design="magazine"] .paper-section,
   .paper.compact[data-design="magazine"] .roadmap-section,
+  .paper.compact[data-design="magazine"] .teacher-note,
   .paper.compact[data-design="magazine"] .paper-footer { margin-left: 22px; margin-right: 22px; }
 
   /* 상세형 리포트: 모바일 화면 미리보기(≤640px) 전용 1열 보정
@@ -1854,10 +1898,12 @@
     #reportPaper .coaching-grid { grid-template-columns: minmax(0, 1fr); }
     #reportPaper .insight-card,
     #reportPaper .roadmap-step,
-    #reportPaper .coach-card { min-width: 0; }
+    #reportPaper .coach-card,
+    #reportPaper .teacher-note { min-width: 0; }
     #reportPaper .insight-body,
     #reportPaper .rs-detail,
-    #reportPaper .coach-body { overflow-wrap: anywhere; }
+    #reportPaper .coach-body,
+    #reportPaper .teacher-note-body { overflow-wrap: anywhere; }
 
     /* 클래식: 1열로 접힌 카드의 -1px 겹침 보정 제거 */
     #reportPaper[data-design="classic"] .paper-insight-grid,
@@ -1874,6 +1920,7 @@
     #reportPaper[data-design="magazine"] .coaching-grid,
     #reportPaper[data-design="magazine"] .paper-section,
     #reportPaper[data-design="magazine"] .roadmap-section,
+    #reportPaper[data-design="magazine"] .teacher-note,
     #reportPaper[data-design="magazine"] .paper-footer { margin-left: 14px; margin-right: 14px; }
 
     /* 오답 표·푸터 */
@@ -1910,7 +1957,7 @@
       width: 100% !important;
       padding: 0 !important;
     }
-    .insight-card, .roadmap-step, .coach-card, .wrong-table tr, .sp-coach, .sp-row, .sp-rm-row { break-inside: avoid; }
+    .insight-card, .roadmap-step, .coach-card, .wrong-table tr, .sp-coach, .sp-row, .sp-rm-row, .sp-note, .teacher-note { break-inside: avoid; }
   }
 </style>
 </head>
@@ -2283,6 +2330,30 @@
           </div>
         </details>
 
+        <details class="edit-card teacher-card" id="teacherNoteCard" open>
+          <summary class="edit-sum">
+            <span class="edit-ic" aria-hidden="true">✉️</span>
+            <span class="edit-t">담당 선생님 한마디</span>
+            <span class="edit-note">비우면 숨김 · 따뜻한 편지 카드</span>
+            <span class="edit-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="edit-body">
+            <p class="teacher-note-help">AI 분석보다 학부모님이 가장 반기는 칸이에요. 평소 수업 태도나 응원 한 줄을 가볍게 적어 주세요 (비워 두면 리포트에서 숨겨집니다).</p>
+            <div class="field">
+              <label for="fTeacherNote">선생님 한마디 (1~2문장)</label>
+              <textarea id="fTeacherNote" rows="3" placeholder="예: 서준이가 요즘 수업 전에 일찍 와서 단어를 먼저 외우는 모습이 기특합니다. 아쉬웠던 어법도 다음 주에 1:1로 같이 잡아볼게요!"></textarea>
+            </div>
+            <div class="field">
+              <label>말투 예시 (눌러서 넣고 내 말투로 살짝 고쳐 쓰세요 · 학생 이름은 자동으로 바뀌어요)</label>
+              <div class="chip-row teacher-chip-row" id="teacherChipRow">
+                <button class="chip" type="button" data-teacher-tone="praise">칭찬·격려형</button>
+                <button class="chip" type="button" data-teacher-tone="cheer">아쉬움·응원형</button>
+                <button class="chip" type="button" data-teacher-tone="care">집중 관리형</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
         <details class="edit-card" id="coachCard">
           <summary class="edit-sum">
             <span class="edit-ic" aria-hidden="true"><svg class="glyph"><use href="#glyph-bookmark"></use></svg></span>
@@ -2529,6 +2600,12 @@
                     </div>
                   </div>
 
+                  <div class="teacher-note" id="pTeacherNote" hidden>
+                    <div class="teacher-note-head"><span class="teacher-note-ic" aria-hidden="true">✉️</span><span class="teacher-note-title">담당 선생님 한마디</span></div>
+                    <div class="teacher-note-body" id="pTeacherNoteBody"></div>
+                    <div class="teacher-note-sign" id="pTeacherNoteSign"></div>
+                  </div>
+
                   <div class="paper-footer">
                     <span id="pFooterLeft">파머스영어</span>
                     <span id="pFooterRight">문의 02-0000-0000</span>
@@ -2628,6 +2705,13 @@
     }
   };
 
+  // 담당 선생님 한마디 말투 예시 — {이름}은 학생 이름으로 자동 치환됩니다. (AI가 지어내지 않고 선생님이 직접 고쳐 쓰는 초안)
+  const TEACHER_TONES = {
+    praise: '{이름}가 요즘 수업 태도가 정말 좋아졌습니다. 차근차근 따라오는 모습이 기특해서 다음 시험이 더 기대됩니다!',
+    cheer: '이번 점수보다 평소 {이름}가 노력한 과정을 훨씬 크게 보고 있습니다. 아쉬웠던 문항은 다음 시간부터 저랑 1:1로 편하게 다시 잡아볼게요.',
+    care: '이번 시험 결과를 보니 {이름}에게 지금 꼭 필요한 공부 방향이 또렷하게 보입니다. 다음 내신 전까지 흔들리지 않게 곁에서 꼼꼼히 챙기겠습니다.'
+  };
+
   function todayStr() {
     const d = new Date();
     const y = d.getFullYear();
@@ -2663,6 +2747,32 @@
 
   function cleanStr(v) {
     return String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  }
+
+  // 담당 선생님 한마디: 줄바꿈은 살리되 앞뒤 공백만 정리하고, 비어 있으면 리포트에서 숨깁니다.
+  function teacherNoteText(rep) {
+    const src = rep || state || {};
+    return String(src.teacherNote == null ? '' : src.teacherNote).replace(/\r\n?/g, '\n').trim();
+  }
+
+  function teacherSignName() {
+    return cleanStr(cfg.teacher) || DEFAULT_CFG.teacher;
+  }
+
+  function hasHangulBatchim(word) {
+    const s = cleanStr(word);
+    if (!s) return false;
+    const code = s.charCodeAt(s.length - 1);
+    return code >= 0xAC00 && code <= 0xD7A3 && ((code - 0xAC00) % 28) !== 0;
+  }
+
+  // {이름}가 → 받침 있는 이름은 '서준이가', 없는 이름은 '지수가'처럼 조사를 자연스럽게 붙입니다.
+  function fillTeacherTemplate(tpl) {
+    const name = cleanStr(state && state.name);
+    const withJosa = name ? (hasHangulBatchim(name) ? name + '이가' : name + '가') : '학생이';
+    return String(tpl == null ? '' : tpl)
+      .replace(/\{이름\}가/g, withJosa)
+      .replace(/\{이름\}/g, name || '학생');
   }
 
   function themeKey(c) {
@@ -2718,7 +2828,8 @@
         { step: '3단계 · 실전 모의', detail: '시간을 재고 서술형 조건 영작 체크리스트로 실전 모의 2회' }
       ],
       improve: PRESETS.grammar.improve,
-      homeCoach: PRESETS.grammar.home
+      homeCoach: PRESETS.grammar.home,
+      teacherNote: '서준이가 요즘 수업 전에 일찍 와서 단어를 먼저 외우는 모습이 기특합니다. 아쉬웠던 어법은 다음 주에 1:1로 편하게 같이 잡아볼게요!'
     };
   }
 
@@ -2751,7 +2862,8 @@
         { step: '', detail: '' }
       ],
       improve: '',
-      homeCoach: ''
+      homeCoach: '',
+      teacherNote: ''
     };
   }
 
@@ -2760,7 +2872,7 @@
     if (!rep || typeof rep !== 'object') return false;
     const t = (v) => cleanStr(v);
     if (t(rep.name) || t(rep.school) || t(rep.grade) || t(rep.period) || t(rep.delta) ||
-      t(rep.examTrend) || t(rep.strengths) || t(rep.improve) || t(rep.homeCoach)) return true;
+      t(rep.examTrend) || t(rep.strengths) || t(rep.improve) || t(rep.homeCoach) || t(rep.teacherNote)) return true;
     if (rep.score !== '' && rep.score !== null && rep.score !== undefined) return true;
     if (rep.areas && AREAS.some(a => {
       const v = rep.areas[a.key] || {};
@@ -2776,6 +2888,8 @@
     if (!rep || typeof rep !== 'object') return rep;
     if (typeof rep.examTrend !== 'string') rep.examTrend = rep.examTrend == null ? '' : String(rep.examTrend);
     if (typeof rep.strengths !== 'string') rep.strengths = rep.strengths == null ? '' : String(rep.strengths);
+    // 예전 저장 리포트·AI 응답에 없던 담당 선생님 한마디 필드는 빈 문자열로 보정합니다.
+    if (typeof rep.teacherNote !== 'string') rep.teacherNote = rep.teacherNote == null ? '' : String(rep.teacherNote);
     const src = Array.isArray(rep.roadmap) ? rep.roadmap : [];
     rep.roadmap = [0, 1, 2].map(i => {
       const r = src[i] && typeof src[i] === 'object' ? src[i] : {};
@@ -3025,6 +3139,9 @@
     $('fStrengths').value = state.strengths || '';
     $('fImprove').value = state.improve || '';
     $('fHomeCoach').value = state.homeCoach || '';
+    $('fTeacherNote').value = state.teacherNote || '';
+    const tnRow = $('teacherChipRow');
+    if (tnRow) tnRow.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
     $('fAcademy').value = cfg.academy || '';
     $('fAcademySub').value = cfg.subtitle || '';
     $('fTeacher').value = cfg.teacher || '';
@@ -3091,6 +3208,7 @@
   bindField('fStrengths', state, 'strengths');
   bindField('fImprove', state, 'improve');
   bindField('fHomeCoach', state, 'homeCoach');
+  bindField('fTeacherNote', state, 'teacherNote');
   bindField('fDate', state, 'date');
   bindField('fAcademy', cfg, 'academy', true);
   bindField('fAcademySub', cfg, 'subtitle', true);
@@ -3139,6 +3257,26 @@
       showToast('코칭 초안을 넣었어요');
     });
   });
+
+  // 담당 선생님 한마디 말투 예시 칩: {이름} 자동 치환 후 입력란에 넣기
+  const teacherChipRow = $('teacherChipRow');
+  if (teacherChipRow) {
+    teacherChipRow.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tpl = TEACHER_TONES[btn.dataset.teacherTone];
+        if (!tpl) return;
+        const txt = fillTeacherTemplate(tpl);
+        state.teacherNote = txt;
+        $('fTeacherNote').value = txt;
+        teacherChipRow.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
+        renderPreview();
+        showToast('말투 예시를 넣었어요 · 내 말투로 살짝 고쳐 보세요');
+      });
+    });
+    $('fTeacherNote').addEventListener('input', () => {
+      teacherChipRow.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    });
+  }
 
   // Add wrong note
   $('btnAddWrong').addEventListener('click', () => {
@@ -3296,6 +3434,12 @@
 
     $('pImprove').textContent = state.improve || '앞으로의 학습 보완 포인트를 입력해 주세요.';
     $('pHomeCoach').textContent = state.homeCoach || '가정에서 가볍게 응원해 주실 내용을 입력해 주세요.';
+
+    // 담당 선생님 한마디 (따뜻한 편지 카드 · 비어 있으면 자동 숨김)
+    const noteTxt = teacherNoteText();
+    $('pTeacherNote').hidden = !noteTxt;
+    $('pTeacherNoteBody').textContent = noteTxt;
+    $('pTeacherNoteSign').textContent = noteTxt ? `— ${teacherSignName()}` : '';
 
     // 시험 출제 경향 & 강점 칭찬 (버린 항목은 블록 숨김)
     const trendTxt = cleanStr(state.examTrend);
@@ -3522,6 +3666,10 @@
       coachBodyFont: c ? 19 : 21,
       coachLH: c ? 28 : 32,
       coachMinH: c ? 190 : 230,
+      teacherTitleFont: c ? 18 : 21,
+      teacherBodyFont: c ? 18 : 20,
+      teacherBodyLH: c ? 25 : 29,
+      teacherPad: c ? 14 : 18,
       footerFont: c ? 18 : 20,
       footerBottom: c ? 56 : 64,
       footerLineGap: c ? 28 : 30
@@ -4100,6 +4248,63 @@
     return y + boxH;
   }
 
+  // 담당 선생님 한마디 — 상세형 A4 PNG용 따뜻한 크림·피치 편지 카드 (비어 있으면 그리지 않음)
+  function drawTeacherNote(ctx, d, y, style, M) {
+    const text = teacherNoteText();
+    if (!text) return y;
+    const x = d.pad;
+    const w = d.W - d.pad * 2;
+    const P = M.teacherPad;
+    const titleF = M.teacherTitleFont;
+    const bodyF = M.teacherBodyFont;
+    const lineH = M.teacherBodyLH;
+    const signF = Math.round(bodyF * 0.92);
+    const title = '✉️ 담당 선생님 한마디';
+    const sign = `— ${teacherSignName()}`;
+
+    ctx.font = `600 ${bodyF}px ${C_FONT}`;
+    const bodyLines = wrapText(ctx, text, w - P * 2, bodyF);
+    const titleH = titleF + 10;
+    const signH = signF + 10;
+    const boxH = P + titleH + bodyLines.length * lineH + 8 + signH + P - 6;
+    const r = style === 'classic' ? 0 : (M.c ? 14 : 18);
+
+    if (r > 0) {
+      roundRect(ctx, x, y, w, boxH, r, '#FFF9F0');
+      strokeRoundRect(ctx, x, y, w, boxH, r, '#F5DFC0', 2.5);
+    } else {
+      ctx.fillStyle = '#FFF9F0';
+      ctx.fillRect(x, y, w, boxH);
+      ctx.strokeStyle = '#F5DFC0';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x, y, w, boxH);
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(x, y, w, 4);
+    }
+    // 왼쪽 포인트 띠 (모던·매거진)
+    if (r > 0) {
+      roundRect(ctx, x, y, 6, boxH, 3, '#D97706');
+    }
+
+    ctx.fillStyle = '#D97706';
+    ctx.font = `800 ${titleF}px ${C_FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(title, x + P + (r > 0 ? 4 : 0), y + P + titleF);
+
+    ctx.fillStyle = '#4A3520';
+    ctx.font = `600 ${bodyF}px ${C_FONT}`;
+    const firstBase = y + P + titleH + bodyF;
+    bodyLines.forEach((ln, i) => ctx.fillText(ln, x + P + (r > 0 ? 4 : 0), firstBase + i * lineH));
+
+    ctx.fillStyle = '#B4690E';
+    ctx.font = `700 ${signF}px ${C_FONT}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(sign, x + w - P, y + P + titleH + bodyLines.length * lineH + 8 + signF);
+    ctx.textAlign = 'left';
+    return y + boxH;
+  }
+
   function drawReportFooter(ctx, d, style, M) {
     const { W, H, pad } = d;
     const fy = H - M.footerBottom;
@@ -4220,6 +4425,7 @@
     const gap = () => { d._gapCount += 1; return M.gap + (d._gapExtra || 0); };
     const hasInsight = !!(cleanStr(state.examTrend) || cleanStr(state.strengths));
     const hasRoadmap = (state.roadmap || []).some(r => cleanStr(r && (r.step || r.detail)));
+    const hasTeacherNote = !!teacherNoteText();
 
     if (design === 'magazine') {
       if (hasInsight) { y += gap(); y = drawInsightRow(ctx, d, y, design, M); }
@@ -4232,6 +4438,7 @@
       if (hasRoadmap) { y += gap(); y = drawRoadmap(ctx, d, y, design, M); }
       y += gap(); y = drawCoachFlow(ctx, d, y, design, M);
     }
+    if (hasTeacherNote) { y += gap(); y = drawTeacherNote(ctx, d, y, design, M); }
     d._contentEnd = y;
     drawReportFooter(ctx, d, design, M);
   }
@@ -4692,6 +4899,9 @@
     if (txt(r.improve)) state.improve = txt(r.improve);
     if (txt(r.homeCoach)) state.homeCoach = txt(r.homeCoach);
 
+    // 담당 선생님 한마디는 AI가 지어내지 않고 항상 빈 값으로 둡니다. (선생님이 직접 1~2문장 작성)
+    state.teacherNote = '';
+
     // AI 분석의 새 3가지 블록도 항상 시험지 기준으로 덮어씁니다.
     state.examTrend = txt(r.examTrend);
     state.strengths = txt(r.strengths);
@@ -5034,6 +5244,8 @@
       .map((r, i) => ({ title: roadmapStepTitle(r && r.step, i), detail: cleanStr(r && r.detail) }))
       .slice(0, 3);
     const home = firstSentence(state.homeCoach);
+    const teacherNote = teacherNoteText();
+    const teacherSign = teacherSignName();
     const coachSmall = clipText(home || cleanStr(state.examTrend) || '', 96) || c.small;
     const metaBits = [];
     if (s.lost != null) metaBits.push(`총 ${s.lost}점 감점`);
@@ -5057,6 +5269,8 @@
       wrongs,
       wrongMore: Math.max(0, s.wrongCount - wrongs.length),
       roadmap,
+      teacherNote,
+      teacherSign,
       footer: footBits.join(' · ')
     };
   }
@@ -5096,6 +5310,9 @@
         html += `<div class="sp-rm-row${i === 0 ? ' done' : ''}"><span class="sp-ck">${check}</span><div><div class="sp-rt">${i + 1}단계 · ${escapeHtml(r.title)}</div>${r.detail ? `<div class="sp-rd">${escapeHtml(r.detail)}</div>` : ''}</div></div>`;
       });
       html += '</div>';
+    }
+    if (m.teacherNote) {
+      html += `<div class="sp-note"><div class="sp-note-head"><span class="sp-note-ic" aria-hidden="true">✉️</span><span class="sp-note-title">담당 선생님 한마디</span></div><div class="sp-note-body">${escapeHtml(m.teacherNote)}</div><div class="sp-note-sign">— ${escapeHtml(m.teacherSign)}</div></div>`;
     }
     html += `<div class="sp-foot">${escapeHtml(m.footer)}</div>`;
     el.innerHTML = html;
@@ -5448,6 +5665,44 @@
         y += blockH;
       });
       y += 20;
+    }
+
+    // ---- 담당 선생님 한마디 (warm letter card · empty = hidden) ----
+    if (m.teacherNote) {
+      const nPad = 30;
+      const nTitleF = 24;
+      const nBodyF = 24;
+      const nBodyLH = 34;
+      const nSignF = 21;
+      const nTitle = '✉️ 담당 선생님 한마디';
+      const nSign = `— ${m.teacherSign || '담당 강사'}`;
+      const nInnerW = cw - nPad * 2;
+      ctx.font = `600 ${nBodyF}px ${C_FONT}`;
+      const nLines = canvasWrap(ctx, m.teacherNote, nInnerW, 6);
+      const nTitleH = nTitleF + 12;
+      const nBoxH = nPad + nTitleH + nLines.length * nBodyLH + 8 + nSignF + nPad - 6;
+      if (!measureOnly) {
+        canvasFillRound(ctx, x0, y, cw, nBoxH, 30, '#FFF9F0');
+        canvasRoundRectPath(ctx, x0, y, cw, nBoxH, 30);
+        ctx.strokeStyle = '#F5DFC0';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#D97706';
+        ctx.font = `800 ${nTitleF}px ${C_FONT}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(nTitle, x0 + nPad, y + nPad + nTitleF);
+        ctx.fillStyle = '#4A3520';
+        ctx.font = `600 ${nBodyF}px ${C_FONT}`;
+        let ny = y + nPad + nTitleH;
+        nLines.forEach(ln => { ny += nBodyF; ctx.fillText(ln, x0 + nPad, ny); ny += nBodyLH - nBodyF; });
+        ctx.fillStyle = '#B4690E';
+        ctx.font = `700 ${nSignF}px ${C_FONT}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nSign, x0 + cw - nPad, y + nPad + nTitleH + nLines.length * nBodyLH + 8 + nSignF);
+        ctx.textAlign = 'left';
+      }
+      y += nBoxH + 24;
     }
 
     // ---- footer ----

@@ -16,6 +16,7 @@
 - **🏫 시험 출제 경향 & 난이도 · 🌟 강점 칭찬** — 점수 아래 2열 카드로 표시(2~3줄). 비워 두면 해당 카드는 리포트에서 숨겨짐
 - **📅 다음 내신까지 학습 로드맵** — `1단계 · 기초 다지기 → 2단계 · 유형 변형 → 3단계 · 실전 모의`처럼 3단계 체크리스트(단계명 + 내용)로 입력하며, 오답노트 아래에 3열 카드로 표시. 비워 두면 블록이 숨겨짐
 - **보완 학습 전략 · 가정 내 코칭** — 프리셋 4종(어법 중심 · 서술형 중심 · 실수 주의 · 최상위 유지)으로 초안 채우기
+- **✉️ 담당 선생님 한마디** — AI 분석보다 학부모님이 가장 반기는 따뜻한 편지 카드. 평소 수업 태도나 응원 한 줄을 1~2문장으로 직접 적거나, 말투 예시 칩 3종(칭찬·격려형 / 아쉬움·응원형 / 집중 관리형)을 눌러 `{이름}`이 학생 이름으로 자동 치환된 초안을 살짝 고쳐 씁니다. **비워 두면 요약형·상세형·PNG·PDF 어디에도 자동으로 나오지 않으며**, AI 자동 분석은 이 칸을 지어내지 않고 빈 값으로 둡니다. 리포트에는 크림·피치 편지 카드(배경 `#FFF9F0`, 테두리 `#F5DFC0`, 포인트 `#D97706`)와 `— 담당 강사` 서명으로 표시됩니다(값은 학생 리포트 본문 `teacherNote`에 저장).
 - **🎨 리포트 디자인** — 포인트 색상 5종(딥그린 `#123c2d` · 네이비 `#1e3a5f` · 인디고 `#3b2f63` · 버건디 `#6b2737` · 차콜 `#26292e`)과 디자인 타입 3종(모던 카드형 · 클래식 성적표형 · 매거진 코칭형)을 골라 리포트 미리보기·PDF·PNG에 바로 반영
 - **🏫 학원 정보 설정** — 학원명, 지점·부제(선택), 문의 전화, 담당자·강사, 주소, 작성일을 한 번 입력하면 브라우저에 유지되고 리포트·PDF·PNG에 바로 반영. `기본값 복원` 버튼 제공
 - **저장된 학생 리포트** — 학생별 리포트를 여러 건 저장·불러오기·삭제
@@ -83,7 +84,7 @@ pamus-exam-report/
   - Gemini 2.5 계열만 `thinkingBudget: 0`을 자동 적용하고, 3.x 이상에는 `thinkingConfig`를 보내지 않습니다.
   - 응답 `meta`: `model`(실제 성공 모델), `requestedModel`, `fallbackUsed`, `attemptedModels`, `attempts`(모델별 상태·소요 시간), `elapsedMs`
   - `GET /api/analyze`에 `fallbackModels`·`models`(기본 → 폴백 순서)가 표시됩니다.
-- **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`, `examTrend`(출제 경향·난이도), `strengths`(강점 칭찬), `roadmap`(`step`·`detail` 3단계 배열)
+- **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`, `examTrend`(출제 경향·난이도), `strengths`(강점 칭찬), `roadmap`(`step`·`detail` 3단계 배열), `teacherNote`(담당 선생님 한마디 — 선생님이 앱에서 직접 작성하는 선택 필드라 AI는 항상 빈 문자열 `""`로 반환)
 - **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축(8장 합계 원본 약 2.5MB 이하)해 요청 본문(base64 약 3.33MB)이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다. 서버도 base64 합계 4.3MB 초과 요청은 `413 PAYLOAD_TOO_LARGE`로 막습니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
 
