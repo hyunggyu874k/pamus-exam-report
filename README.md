@@ -16,13 +16,13 @@
 - **🏫 시험 출제 경향 & 난이도 · 🌟 강점 칭찬** — 점수 아래 2열 카드로 표시(2~3줄). 비워 두면 해당 카드는 리포트에서 숨겨짐
 - **📅 다음 내신까지 학습 로드맵** — `1단계 · 기초 다지기 → 2단계 · 유형 변형 → 3단계 · 실전 모의`처럼 3단계 체크리스트(단계명 + 내용)로 입력하며, 오답노트 아래에 3열 카드로 표시. 비워 두면 블록이 숨겨짐
 - **보완 학습 전략 · 가정 내 코칭** — 프리셋 4종(어법 중심 · 서술형 중심 · 실수 주의 · 최상위 유지)으로 초안 채우기
-- **✉️ 담당 선생님 한마디** — AI 분석보다 학부모님이 가장 반기는 따뜻한 편지 카드. 평소 수업 태도나 응원 한 줄을 1~2문장으로 직접 적거나, 말투 예시 칩 3종(칭찬·격려형 / 아쉬움·응원형 / 집중 관리형)을 눌러 `{이름}`이 학생 이름으로 자동 치환된 초안을 살짝 고쳐 씁니다. **비워 두면 요약형·상세형·PNG·PDF 어디에도 자동으로 나오지 않으며**, AI 자동 분석은 이 칸을 지어내지 않고 빈 값으로 둡니다. 리포트에는 크림·피치 편지 카드(배경 `#FFF9F0`, 테두리 `#F5DFC0`, 포인트 `#D97706`)와 `— 담당 강사` 서명으로 표시됩니다(값은 학생 리포트 본문 `teacherNote`에 저장).
+- **✉️ 담당 선생님 한마디** — AI 분석보다 학부모님이 가장 반기는 따뜻한 편지 카드. 평소 수업 태도나 응원 한 줄을 1~2문장으로 직접 적거나, 말투 예시 칩 3종(칭찬·격려형 / 아쉬움·응원형 / 집중 관리형)을 눌러 `{이름}`이 학생 이름으로 자동 치환된 초안을 살짝 고쳐 씁니다. **✨ 말투에 맞게 다듬기** — 칩으로 말투를 고르고 짧은 메모(예: `어휘력이 향상했고 스피킹이 자연스러움`)를 적은 뒤 버튼을 누르면 `/api/polish-note`가 선택한 말투로 2~3문장(90~180자)을 자연스럽게 풀어 주고, 결과가 바로 `선생님 한마디` 칸과 실시간 미리보기에 들어갑니다. 메모 칸에 글이 있을 때 칩을 바꾸면 템플릿으로 덮어쓰지 않고 말투만 바뀝니다. **비워 두면 요약형·상세형·PNG·PDF 어디에도 자동으로 나오지 않으며**, AI 자동 분석은 이 칸을 지어내지 않고 빈 값으로 둡니다. 리포트에는 크림·피치 편지 카드(배경 `#FFF9F0`, 테두리 `#F5DFC0`, 포인트 `#D97706`)와 `— 담당 강사` 서명으로 표시됩니다(값은 학생 리포트 본문 `teacherNote`에 저장).
 - **🎨 리포트 디자인** — 포인트 색상 5종(딥그린 `#123c2d` · 네이비 `#1e3a5f` · 인디고 `#3b2f63` · 버건디 `#6b2737` · 차콜 `#26292e`)과 디자인 타입 3종(모던 카드형 · 클래식 성적표형 · 매거진 코칭형)을 골라 리포트 미리보기·PDF·PNG에 바로 반영
 - **🏫 학원 정보 설정** — 학원명, 지점·부제(선택), 문의 전화, 담당자·강사, 주소, 작성일을 한 번 입력하면 브라우저에 유지되고 리포트·PDF·PNG에 바로 반영. `기본값 복원` 버튼 제공
 - **저장된 학생 리포트** — 학생별 리포트를 여러 건 저장·불러오기·삭제
 - **1장 미리보기** — `1장 맞춤 압축` 토글로 내용을 한 장에 맞춰 표시, **PDF/인쇄** 및 **카톡용 이미지(PNG) 저장**
 - **빈 화면 기본 시작 · 예시 채우기(선택)** — 첫 접속이나 **새 학생**으로 열면 예시 데이터 없이 빈 입력 상태로 시작합니다. 편집 화면 맨 위의 **예시 채우기** 버튼을 누르면 샘플 학생(김서준 · 길음중학교 · 중2 · 92점) 데이터로 미리보기·디자인을 바로 체험할 수 있습니다. 이미 입력 중인 내용이 있으면 확인 후 바꿉니다(저장해 둔 학생 리포트는 그대로 유지).
-- **라이트/다크 모드 자동 대응**, 외부 CDN 없음 — 화면·저장·PDF/PNG는 단일 HTML 파일 안에서 오프라인으로 동작하고, 네트워크 요청은 `✨ AI 자동 분석`을 눌렀을 때 `/api/analyze`로만 발생합니다.
+- **라이트/다크 모드 자동 대응**, 외부 CDN 없음 — 화면·저장·PDF/PNG는 단일 HTML 파일 안에서 오프라인으로 동작하고, 네트워크 요청은 `✨ AI 자동 분석`(`/api/analyze`)과 `✨ 말투에 맞게 다듬기`(`/api/polish-note`), 초대 코드 확인(`/api/verify-code`)을 눌렀을 때만 발생합니다.
 
 ## 사용 방법
 
@@ -60,11 +60,20 @@
 ```
 pamus-exam-report/
 ├── index.html     # 앱 전체 (HTML + CSS + JS + 인라인 SVG 아이콘 스프라이트)
+├── admin.html     # 관리자 페이지 (/admin) — 학원 초대 코드 발급·사용량 현황
 ├── api/
-│   └── analyze.js # Vercel Serverless Function — Gemini 시험지 분석 API (POST /api/analyze)
+│   ├── analyze.js      # Vercel Serverless Function — Gemini 시험지 분석 API (POST /api/analyze)
+│   ├── polish-note.js  # Vercel Serverless Function — '담당 선생님 한마디' 말투 다듬기 API (POST /api/polish-note)
+│   ├── verify-code.js  # 학원 초대 코드 확인 API (POST /api/verify-code)
+│   ├── admin.js        # 관리자 API (GET/POST/PATCH/DELETE /api/admin)
+│   └── _supabase.js    # Supabase REST 헬퍼 (초대 코드·사용 로그)
+├── sql/
+│   └── schema.sql      # pamus_academies · pamus_usage_logs 스키마 + RLS + 시드
 ├── tests/
-│   └── analyze.test.js # analyze.js 단위 테스트 (모델 폴백·재시도·시간 예산, fetch 모킹)
-├── vercel.json    # /api/analyze 함수 maxDuration 설정
+│   ├── analyze.test.js      # analyze.js 단위 테스트 (모델 폴백·재시도·시간 예산, fetch 모킹)
+│   ├── polish-note.test.js  # polish-note.js 단위·통합 테스트 (프롬프트·말투·폴백·초대 코드·로그·월 한도 분리)
+│   └── academy.test.js      # 초대 코드·사용량 DB·관리자 API 통합 테스트
+├── vercel.json    # Serverless Function maxDuration·/admin rewrite 설정
 ├── package.json   # 로컬 미리보기·테스트 스크립트
 └── README.md
 ```
@@ -88,6 +97,21 @@ pamus-exam-report/
 - **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축(8장 합계 원본 약 2.5MB 이하)해 요청 본문(base64 약 3.33MB)이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다. 서버도 base64 합계 4.3MB 초과 요청은 `413 PAYLOAD_TOO_LARGE`로 막습니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
 
+## 담당 선생님 한마디 AI 다듬기 API (`/api/polish-note`)
+
+선생님이 짧게 적은 관찰 메모를 학부모님께 보내는 **담당 선생님 한마디** 2~3문장(90~180자)으로, 선택한 말투에 맞게 자연스럽게 풀어 다듬습니다. (`teacherNote`는 AI 자동 분석이 채우지 않고, 이 기능도 선생님이 누를 때만 동작합니다.)
+
+- **엔드포인트**: `POST /api/polish-note`
+  - 요청 예: `{ "memo": "어휘력이 향상했고 스피킹이 자연스러움", "tone": "praise", "studentName": "김서준", "grade": "중2", "academyCode": "pamus-gileum" }` (`apiKey`는 선택, BYOK)
+  - `memo`: 필수, 2~400자 (없음/짧음 `400 MEMO_REQUIRED`, 초과 `400 MEMO_TOO_LONG`)
+  - `tone`: `praise`(칭찬·격려형) | `encourage`(아쉬움·응원형) | `focus`(집중 관리형) — 칩 값 `cheer`/`care` 별칭도 허용
+  - `GET /api/polish-note`는 함수 상태 확인용 JSON(`ok`, `model`, `models`, `tones`, `hasServerKey` 등)을 반환합니다.
+- **응답**: `{ ok: true, polished: "...", meta: { model, requestedModel, fallbackUsed, attemptedModels, attempts, tone, keySource, academy, elapsedMs } }`
+- **프롬프트 원칙**: 메모에 적힌 사실만 살려 풀어 쓰고, 메모에 없는 점수·등수·수업 사례 지어내기, 과한 미사여구(`빛나는 미래`, `무한한 가능성`, `열정적으로`), `~했음을 확인했습니다` 같은 보고서 말투, 이모지·불릿을 금지합니다. 학생 이름이 있으면 받침에 맞는 조사(`김서준이가` / `김지수가`)로 1회만 호명합니다.
+- **모델·폴백**: `/api/analyze`와 같은 체인과 규칙(`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.1-flash-lite-preview`, `GEMINI_MODEL`/`GEMINI_FALLBACK_MODELS` 환경변수)을 쓰며, 텍스트 응답만 받아 코드 펜스·머리말·감싼 따옴표를 정리합니다. 전체 예산 25초(`vercel.json` `maxDuration: 30`).
+- **API 키**: `/api/analyze`와 동일 — Vercel `GEMINI_API_KEY` 우선, 없으면 요청 본문 `apiKey`. 응답·오류 메시지에 키를 노출하지 않습니다.
+- **초대 코드·사용 로그**: DB 설정 시 `academyCode` 검증(없음/오류 401, 중지 403 — `/api/analyze`와 동일, `REQUIRE_ACADEMY_CODE=false`로 해제). 확인된 요청은 `pamus_usage_logs`에 `image_count: 0`으로 기록해 시험지 AI 분석(`image_count ≥ 1`)과 구분하며, **월 한도(`monthly_limit`)는 시험지 AI 분석 성공 횟수만 집계**합니다(다듬기는 한도를 소모하지 않음). 로깅 실패는 응답에 영향을 주지 않습니다.
+
 ## 학원 초대 코드 · 사용량 DB · 관리자 페이지 (`/admin`)
 
 학원별로 발급한 **초대 코드**로 AI 자동 분석 사용을 확인하고, 사용량을 Supabase에 기록한 뒤 `/admin`에서 현황을 봅니다. (기존 openbuild 갤러리 테이블과 분리된 `pamus_academies`, `pamus_usage_logs` 두 테이블만 사용)
@@ -100,6 +124,8 @@ pamus-exam-report/
 - **API**
   - `POST /api/verify-code` `{ code }` → `{ ok, academy:{code,name}, usage:{monthCount, monthlyLimit, unlimited, remaining, limitReached} }` (없는 코드 401, 중지된 코드 403)
   - `POST /api/analyze` — 요청 본문의 `academyCode` 검증. DB 설정 시 필수(`REQUIRE_ACADEMY_CODE=false`로만 해제). 코드 없음/오류 401, 사용 중지 403, 월 한도 초과 429. 성공·실패 결과를 `pamus_usage_logs`에 기록(로깅 실패는 응답에 영향 없음). 기존 Gemini 자동 재시도·폴백 4종·8장 제한·BYOK는 그대로.
+  - `POST /api/polish-note` — 같은 초대 코드 검증 규칙(401/403)을 적용하고 `image_count: 0`으로 사용 로그를 기록합니다. 월 한도 집계(`monthly_limit`)에는 포함되지 않습니다.
+  - 월 한도(`monthly_limit`)는 `ok = true` 이면서 `image_count ≥ 1`인 시험지 AI 분석 성공 기록만 집계합니다.
   - `/api/admin` — 헤더 `x-admin-password` 또는 `Authorization: Bearer <ADMIN_PASSWORD>` (timingSafeEqual). `GET` 현황·집계·최근 로그 50건, `POST` 코드 발급, `PATCH` 중지/재개·이름·메모·월 한도 수정, `DELETE?code=...` 삭제.
 - **관리자 페이지**: `/admin` → `admin.html` (비밀번호 로그인, KPI 카드, 새 학원 코드 발급, 학원별 현황·전용 링크 복사·사용 중지/재개·수정, 최근 분석 로그, 모바일 대응)
 - **필요한 Vercel 환경변수**: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(Supabase secret key), `ADMIN_PASSWORD`(관리자 비밀번호). 셋 다 서버에서만 쓰이며 브라우저에 노출되지 않습니다.
@@ -127,7 +153,7 @@ npm test
 - Vercel에 저장소를 Import → Framework Preset `Other` → Build Command 비움 → Output Directory 기본값이면 `index.html`과 `api/analyze.js`가 함께 배포됩니다.
 - GitHub `main`에 푸시하면 Vercel 자동 배포가 이어집니다.
 - 서버 공용 키를 쓰려면 Vercel 프로젝트 **Settings → Environment Variables**에 `GEMINI_API_KEY`를 추가하세요. (없으면 각 사용자가 앱의 `API 키 설정`에서 본인 키를 1회 입력해 사용합니다.)
-- `vercel.json`에서 `api/analyze.js`의 `maxDuration`을 60초로 설정했습니다. `/admin`, `/admin/`은 `admin.html`로 rewrite 됩니다.
+- `vercel.json`에서 `api/analyze.js`의 `maxDuration`을 60초, `api/polish-note.js`를 30초로 설정했습니다. `/admin`, `/admin/`은 `admin.html`로 rewrite 됩니다.
 - 학원 초대 코드·사용량 DB·관리자 페이지를 쓰려면 Vercel 환경변수 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`를 등록하고 Supabase에 `sql/schema.sql`을 적용하세요.
 - 정적 호스팅(GitHub Pages, Netlify, Cloudflare Pages 등)에 올리면 화면과 저장·PDF/PNG 기능은 그대로 동작하지만, `/api/analyze` 서버리스 함수가 없어 AI 자동 분석은 동작하지 않습니다.
 

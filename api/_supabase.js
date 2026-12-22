@@ -216,11 +216,12 @@ async function listRecentLogs(limit = 50, opts = {}) {
 }
 
 // 이번 달(KST) 성공 분석 횟수 — monthly_limit 판정에 사용
+// '담당 선생님 한마디' 다듬기 로그(image_count: 0)는 시험지 AI 분석(이미지 1장 이상, image_count ≥ 1)이 아니므로 한도에서 제외합니다.
 async function countMonthUsage(code, opts = {}) {
   const now = opts.now || new Date();
   return countRows(
     'pamus_usage_logs',
-    { code: `eq.${code}`, ok: 'is.true', created_at: `gte.${kstMonthStartIso(now)}` },
+    { code: `eq.${code}`, ok: 'is.true', image_count: 'gte.1', created_at: `gte.${kstMonthStartIso(now)}` },
     opts
   );
 }
@@ -232,7 +233,8 @@ async function getUsageSummary(code, opts = {}) {
   const base = { code: `eq.${code}` };
 
   const [monthOk, monthFail, totalOk, totalFail, last] = await Promise.all([
-    countRows('pamus_usage_logs', { ...base, ok: 'is.true', created_at: `gte.${monthStart}` }, opts),
+    // 이번 달 성공 분석 횟수는 monthly_limit 판정과 같은 기준(image_count ≥ 1, 시험지 분석만)으로 셉니다.
+    countRows('pamus_usage_logs', { ...base, ok: 'is.true', image_count: 'gte.1', created_at: `gte.${monthStart}` }, opts),
     countRows('pamus_usage_logs', { ...base, ok: 'is.false', created_at: `gte.${monthStart}` }, opts),
     countRows('pamus_usage_logs', { ...base, ok: 'is.true' }, opts),
     countRows('pamus_usage_logs', { ...base, ok: 'is.false' }, opts),

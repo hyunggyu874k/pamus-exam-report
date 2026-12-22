@@ -3,6 +3,9 @@
     "api/analyze.js": {
       "maxDuration": 60
     },
+    "api/polish-note.js": {
+      "maxDuration": 30
+    },
     "api/verify-code.js": {
       "maxDuration": 20
     },

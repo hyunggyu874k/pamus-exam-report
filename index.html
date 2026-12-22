@@ -833,6 +833,41 @@
   .teacher-chip-row { margin-bottom: 0; }
   .teacher-chip-row .chip { background: #FFF3DF; color: #7C4A12; border: 1px solid #F5DFC0; }
   .teacher-chip-row .chip.active { background: #D97706; border-color: #D97706; color: #fff; }
+  .teacher-polish-field { margin-top: 10px; }
+  .teacher-memo-input { background: #fff; }
+  .btn-polish {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #E8890C 0%, #D97706 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 10px 18px -10px rgba(217, 119, 6, 0.7);
+    white-space: nowrap;
+  }
+  .btn-polish.loading::before {
+    content: "";
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: ai-spin 700ms linear infinite;
+    flex-shrink: 0;
+  }
+  .teacher-polish-meta { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; font-weight: 600; color: #9A5B13; word-break: keep-all; }
+  .teacher-polish-meta strong { color: #B45309; font-weight: 800; }
+  .teacher-polish-status { margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: #FFF3DF; font-size: 12px; line-height: 1.5; font-weight: 600; color: #7C4A12; word-break: keep-all; }
+  .teacher-polish-status.err { background: #FEF2F2; color: #B91C1C; }
+  .teacher-polish-status.ok { background: #ECFDF5; color: #047857; }
   .edit-body { padding: 16px; }
   .edit-body .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .edit-body .card-title { font-size: 14px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 6px; }
@@ -2351,6 +2386,13 @@
                 <button class="chip" type="button" data-teacher-tone="care">집중 관리형</button>
               </div>
             </div>
+            <div class="field teacher-polish-field">
+              <label for="fTeacherMemo">간단 메모 → 선택한 말투로 다듬기 (선택)</label>
+              <textarea id="fTeacherMemo" class="teacher-memo-input" rows="2" maxlength="400" placeholder="예: 어휘력이 향상했고 스피킹이 자연스러움"></textarea>
+              <button class="btn-polish" id="btnPolishNote" type="button">✨ 말투에 맞게 다듬기</button>
+              <p class="teacher-polish-meta">선택한 말투: <strong id="teacherToneLabel">칭찬·격려형</strong> · 누르면 위 ‘선생님 한마디’ 칸에 다듬은 문장이 들어가고, 결과는 바로 편집할 수 있어요.</p>
+              <p class="teacher-polish-status" id="teacherPolishStatus" role="status" aria-live="polite" hidden></p>
+            </div>
           </div>
         </details>
 
@@ -3258,17 +3300,150 @@
     });
   });
 
-  // 담당 선생님 한마디 말투 예시 칩: {이름} 자동 치환 후 입력란에 넣기
+  // 담당 선생님 한마디: 말투 칩(템플릿 예시 + AI 다듬기 말투 선택)과 간단 메모 다듬기
+  // 칩의 data-teacher-tone(praise/cheer/care) → /api/polish-note 의 tone(praise/encourage/focus)
+  const TEACHER_TONE_API = { praise: 'praise', cheer: 'encourage', care: 'focus' };
+  const TEACHER_TONE_LABELS = { praise: '칭찬·격려형', encourage: '아쉬움·응원형', focus: '집중 관리형' };
+  let teacherTone = 'praise'; // 기본 선택: 칭찬·격려형
+  let isPolishingNote = false;
+  let pendingPolishAfterCode = false;
+  let pendingPolishAfterKey = false;
+
+  function setTeacherTone(tone) {
+    teacherTone = TEACHER_TONE_LABELS[tone] ? tone : 'praise';
+    const lbl = $('teacherToneLabel');
+    if (lbl) lbl.textContent = TEACHER_TONE_LABELS[teacherTone];
+  }
+
+  function setTeacherPolishStatus(msg, type) {
+    const el = $('teacherPolishStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'teacher-polish-status' + (msg ? ' show' : '') + (type ? ' ' + type : '');
+    el.hidden = !msg;
+  }
+
+  // 간단 메모 → 선택한 말투로 다듬기 (POST /api/polish-note)
+  async function runPolishNote() {
+    if (isPolishingNote) return;
+    const memoEl = $('fTeacherMemo');
+    const memo = memoEl ? memoEl.value.replace(/\r\n?/g, '\n').trim() : '';
+
+    if (memo.length < 2) {
+      setTeacherPolishStatus('먼저 간단 메모를 2자 이상 적어 주세요. 예: 어휘력이 향상했고 스피킹이 자연스러움', 'err');
+      showToast('간단 메모를 먼저 적어 주세요');
+      if (memoEl) memoEl.focus();
+      return;
+    }
+    if (memo.length > 400) {
+      setTeacherPolishStatus('간단 메모는 400자 이하로 적어 주세요.', 'err');
+      if (memoEl) memoEl.focus();
+      return;
+    }
+
+    if (serverRequiresCode && !academyCode) {
+      pendingAnalyzeAfterCode = false;
+      pendingPolishAfterCode = true;
+      openCodeModal('한마디 다듬기를 쓰려면 학원 초대 코드를 한 번만 입력해 주세요.');
+      showToast('학원 초대 코드를 입력해 주세요');
+      return;
+    }
+
+    if (!aiKey && !serverHasKey) {
+      pendingAnalyzeAfterKey = false;
+      pendingPolishAfterKey = true;
+      setKeyBoxOpen(true);
+      setTeacherPolishStatus('한마디 다듬기를 쓰려면 Gemini API 키를 한 번만 입력해 주세요. 입력 후 [저장]을 누르면 돼요.', 'err');
+      $('aiKeyInput').focus();
+      showToast('Gemini API 키를 입력해 주세요');
+      return;
+    }
+
+    isPolishingNote = true;
+    const btn = $('btnPolishNote');
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.textContent = '다듬는 중…';
+    setTeacherPolishStatus(`‘${TEACHER_TONE_LABELS[teacherTone]}’ 말투로 자연스럽게 다듬고 있어요…`, '');
+
+    try {
+      const payload = {
+        memo,
+        tone: teacherTone,
+        studentName: cleanStr(state.name || ''),
+        grade: cleanStr(state.grade || '')
+      };
+      if (academyCode) payload.academyCode = academyCode;
+      if (aiKey) payload.apiKey = aiKey;
+
+      const res = await fetch('/api/polish-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+
+      if (!res.ok || !data || !data.ok) {
+        const code = data && data.code;
+        const msg = (data && (data.message || data.error)) || `한마디 다듬기에 실패했어요 (HTTP ${res.status}).`;
+        if (code === 'NO_API_KEY' || code === 'INVALID_API_KEY') {
+          setKeyBoxOpen(true);
+          $('aiKeyInput').focus();
+        } else if (code === 'ACADEMY_CODE_REQUIRED' || code === 'INVALID_ACADEMY_CODE') {
+          pendingAnalyzeAfterCode = false;
+          pendingPolishAfterCode = true;
+          openCodeModal(msg);
+        } else if (code === 'ACADEMY_INACTIVE') {
+          academyInactive = true;
+          renderAcademyBadge();
+        }
+        throw new Error(msg);
+      }
+
+      const polished = String(data.polished || '').trim();
+      if (!polished) throw new Error('다듬은 문장이 비어 있어요. 메모를 조금 더 적어 다시 시도해 주세요.');
+
+      state.teacherNote = polished;
+      $('fTeacherNote').value = polished;
+      renderPreview();
+      setTeacherPolishStatus('말투에 맞게 다듬었어요! 위 칸에서 편하게 살짝 고쳐 쓰세요.', 'ok');
+      showToast('말투에 맞게 다듬었어요! 편하게 살짝 고쳐 쓰세요.');
+    } catch (err) {
+      const msg = err && err.message ? err.message : '한마디 다듬기 중 오류가 났어요. 잠시 후 다시 시도해 주세요.';
+      if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+        setTeacherPolishStatus('다듬기 서버에 연결하지 못했어요. 인터넷 연결과 배포 상태를 확인해 주세요.', 'err');
+      } else {
+        setTeacherPolishStatus(msg, 'err');
+      }
+      showToast('한마디 다듬기에 실패했어요');
+    } finally {
+      isPolishingNote = false;
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.textContent = '✨ 말투에 맞게 다듬기';
+    }
+  }
+
   const teacherChipRow = $('teacherChipRow');
   if (teacherChipRow) {
     teacherChipRow.querySelectorAll('.chip').forEach(btn => {
       btn.addEventListener('click', () => {
-        const tpl = TEACHER_TONES[btn.dataset.teacherTone];
+        const key = btn.dataset.teacherTone;
+        const tpl = TEACHER_TONES[key];
         if (!tpl) return;
+        teacherChipRow.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
+        setTeacherTone(TEACHER_TONE_API[key] || 'praise');
+        // 메모 칸에 글이 있으면 말투 선택만 바꾸고, 템플릿으로 덮어쓰지 않습니다.
+        const memoNow = cleanStr($('fTeacherMemo') ? $('fTeacherMemo').value : '');
+        if (memoNow) {
+          showToast(`${TEACHER_TONE_LABELS[teacherTone]} 말투로 선택했어요 · 다듬기를 눌러 주세요`);
+          return;
+        }
         const txt = fillTeacherTemplate(tpl);
         state.teacherNote = txt;
         $('fTeacherNote').value = txt;
-        teacherChipRow.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b === btn));
         renderPreview();
         showToast('말투 예시를 넣었어요 · 내 말투로 살짝 고쳐 보세요');
       });
@@ -3277,6 +3452,23 @@
       teacherChipRow.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
     });
   }
+
+  const btnPolishNote = $('btnPolishNote');
+  if (btnPolishNote) btnPolishNote.addEventListener('click', runPolishNote);
+  const fTeacherMemo = $('fTeacherMemo');
+  if (fTeacherMemo) {
+    fTeacherMemo.addEventListener('input', () => {
+      const st = $('teacherPolishStatus');
+      if (st && !st.hidden && st.classList.contains('err')) setTeacherPolishStatus('', '');
+    });
+    fTeacherMemo.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runPolishNote();
+      }
+    });
+  }
+  setTeacherTone('praise');
 
   // Add wrong note
   $('btnAddWrong').addEventListener('click', () => {
@@ -4624,11 +4816,14 @@
       return;
     }
     showToast('학원 초대 코드가 확인되었어요');
-    const shouldRun = pendingAnalyzeAfterCode;
+    const shouldRunAnalyze = pendingAnalyzeAfterCode;
+    const shouldRunPolish = pendingPolishAfterCode;
     pendingAnalyzeAfterCode = false;
+    pendingPolishAfterCode = false;
     setTimeout(() => {
       closeCodeModal();
-      if (shouldRun) runAiAnalyze();
+      if (shouldRunAnalyze) runAiAnalyze();
+      else if (shouldRunPolish) runPolishNote();
     }, 500);
   }
 
@@ -4638,11 +4833,13 @@
   });
   $('btnCodeClose').addEventListener('click', () => {
     pendingAnalyzeAfterCode = false;
+    pendingPolishAfterCode = false;
     closeCodeModal();
   });
   $('codeModal').addEventListener('click', (e) => {
     if (e.target === $('codeModal')) {
       pendingAnalyzeAfterCode = false;
+      pendingPolishAfterCode = false;
       closeCodeModal();
     }
   });
@@ -4734,9 +4931,11 @@
     setKeyBoxOpen(false);
     setAiStatus('', '');
     showToast('API 키를 저장했어요');
-    if (pendingAnalyzeAfterKey) {
+    if (pendingAnalyzeAfterKey || pendingPolishAfterKey) {
+      const runPolish = pendingPolishAfterKey && !pendingAnalyzeAfterKey;
       pendingAnalyzeAfterKey = false;
-      setTimeout(runAiAnalyze, 120);
+      pendingPolishAfterKey = false;
+      setTimeout(runPolish ? runPolishNote : runAiAnalyze, 120);
     }
   }
 
@@ -4746,12 +4945,14 @@
   });
   $('btnKeyClose').addEventListener('click', () => {
     pendingAnalyzeAfterKey = false;
+    pendingPolishAfterKey = false;
     setKeyBoxOpen(false);
   });
   $('btnKeySave').addEventListener('click', saveAiKey);
   $('btnKeyClear').addEventListener('click', () => {
     aiKey = '';
     pendingAnalyzeAfterKey = false;
+    pendingPolishAfterKey = false;
     try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
     $('aiKeyInput').value = '';
     setKeyBoxOpen(false);
@@ -4770,6 +4971,7 @@
       saveAiKey();
     } else if (e.key === 'Escape') {
       pendingAnalyzeAfterKey = false;
+      pendingPolishAfterKey = false;
       setKeyBoxOpen(false);
     }
   });
@@ -4929,6 +5131,7 @@
     }
 
     if (serverRequiresCode && !academyCode) {
+      pendingPolishAfterCode = false;
       pendingAnalyzeAfterCode = true;
       openCodeModal('AI 자동 분석을 쓰려면 학원 초대 코드를 한 번만 입력해 주세요.');
       setAiStatus('AI 자동 분석을 쓰려면 학원 초대 코드를 한 번만 입력해 주세요.', 'err');
@@ -4937,6 +5140,7 @@
     }
 
     if (!aiKey && !serverHasKey) {
+      pendingPolishAfterKey = false;
       pendingAnalyzeAfterKey = true;
       setKeyBoxOpen(true);
       setAiStatus('AI 자동 분석을 쓰려면 Gemini API 키를 한 번만 입력해 주세요. 입력 후 [저장]을 누르면 돼요.', 'err');
@@ -4976,6 +5180,7 @@
           setKeyBoxOpen(true);
           $('aiKeyInput').focus();
         } else if (code === 'ACADEMY_CODE_REQUIRED' || code === 'INVALID_ACADEMY_CODE') {
+          pendingPolishAfterCode = false;
           pendingAnalyzeAfterCode = true;
           openCodeModal(msg);
         } else if (code === 'ACADEMY_INACTIVE') {

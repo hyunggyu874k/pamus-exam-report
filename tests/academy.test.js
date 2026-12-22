@@ -28,8 +28,16 @@ function parseFilters(params) {
     else if (value === 'is.true') filters.push((row) => row[key] === true);
     else if (value === 'is.false') filters.push((row) => row[key] === false);
     else if (value === 'is.null') filters.push((row) => row[key] === null);
-    else if (value.startsWith('gte.')) filters.push((row) => Date.parse(row[key]) >= Date.parse(value.slice(4)));
-    else if (value.startsWith('gt.')) filters.push((row) => Date.parse(row[key]) > Date.parse(value.slice(3)));
+    else if (value.startsWith('gte.')) {
+      const raw = value.slice(4);
+      if (/^-?\d+(\.\d+)?$/.test(raw)) filters.push((row) => Number(row[key]) >= Number(raw));
+      else filters.push((row) => Date.parse(row[key]) >= Date.parse(raw));
+    }
+    else if (value.startsWith('gt.')) {
+      const raw = value.slice(3);
+      if (/^-?\d+(\.\d+)?$/.test(raw)) filters.push((row) => Number(row[key]) > Number(raw));
+      else filters.push((row) => Date.parse(row[key]) > Date.parse(raw));
+    }
     else if (value.startsWith('lt.')) filters.push((row) => Date.parse(row[key]) < Date.parse(value.slice(3)));
   });
   return filters;
