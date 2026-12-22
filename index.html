@@ -650,6 +650,106 @@
     font-weight: 600;
   }
 
+  /* Academy invite code: tiny header badge + modal */
+  .academy-badge {
+    margin-top: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+    text-align: left;
+  }
+  .academy-badge[hidden] { display: none; }
+  .academy-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .academy-badge.inactive .academy-badge-dot { background: var(--amber); }
+  .academy-badge-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 170px;
+  }
+  .academy-badge-sep { opacity: 0.5; }
+  .academy-badge-act {
+    color: var(--accent);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .code-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(10, 14, 20, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .code-modal[hidden] { display: none; }
+  .code-modal-card {
+    width: min(420px, 100%);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .code-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .code-modal-head strong { font-size: 16px; letter-spacing: -0.01em; }
+  .code-modal-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .code-modal-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .code-modal-row input {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    padding: 11px 12px;
+  }
+  .code-modal-row .btn-pill {
+    min-height: 46px;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+  .code-modal-status {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+    word-break: break-word;
+  }
+  .code-modal-status:empty { display: none; }
+  .code-modal-status.err { color: var(--red); font-weight: 600; }
+  .code-modal-status.ok { color: var(--accent); font-weight: 600; }
+
   /* Area stats rows */
   .area-row {
     display: grid;
@@ -1558,6 +1658,12 @@
     <div style="min-width:0">
       <div class="brand-title" id="brandTitle">파머스영어 내신 리포트</div>
       <div class="brand-sub">학부모 발송용 1장 분석 보고서</div>
+      <button class="academy-badge" id="academyBadge" type="button" hidden title="학원 초대 코드 변경">
+        <span class="academy-badge-dot" aria-hidden="true"></span>
+        <span class="academy-badge-name" id="academyBadgeName"></span>
+        <span class="academy-badge-sep" aria-hidden="true">·</span>
+        <span class="academy-badge-act">코드 변경</span>
+      </button>
     </div>
   </div>
   <div class="top-actions">
@@ -1993,6 +2099,21 @@
     </div>
   </section>
 </main>
+
+<div class="code-modal" id="codeModal" hidden role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+  <div class="code-modal-card">
+    <div class="code-modal-head">
+      <strong id="codeModalTitle">학원 초대 코드 입력</strong>
+      <button class="chip" type="button" id="btnCodeClose">닫기</button>
+    </div>
+    <p class="code-modal-desc">학원에서 받은 초대 코드를 한 번만 입력하면 이 브라우저에 저장되어 다음부터는 다시 묻지 않아요. AI 자동 분석을 사용할 때 확인됩니다.</p>
+    <div class="code-modal-row">
+      <input id="codeModalInput" type="text" placeholder="예: pamus-gileum" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <button class="btn-pill primary" id="btnCodeSubmit" type="button">확인</button>
+    </div>
+    <div class="code-modal-status" id="codeModalStatus" role="status" aria-live="polite"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -3719,6 +3840,202 @@
     return out;
   }
 
+  // ===== 학원 초대 코드 (academy invite code) =====
+  const ACADEMY_CODE_STORAGE = 'pamus_academy_code_v1';
+  const ACADEMY_NAME_STORAGE = 'pamus_academy_code_name_v1';
+  let academyCode = '';
+  let academyLabel = '';
+  let academyUsage = null;
+  let academyInactive = false;
+  let serverRequiresCode = false;
+  let pendingAnalyzeAfterCode = false;
+  try {
+    academyCode = (localStorage.getItem(ACADEMY_CODE_STORAGE) || '').trim().toLowerCase();
+    academyLabel = localStorage.getItem(ACADEMY_NAME_STORAGE) || '';
+  } catch (e) {}
+
+  function isDefaultAcademyIdentity() {
+    const cur = cleanStr(cfg.academy);
+    return (!cur || cur === DEFAULT_CFG.academy || cur === LEGACY_DEFAULT_ACADEMY) && !cleanStr(cfg.subtitle);
+  }
+
+  function saveAcademyCode(code, name) {
+    academyCode = cleanStr(code).toLowerCase();
+    if (name) academyLabel = cleanStr(name);
+    try {
+      if (academyCode) {
+        localStorage.setItem(ACADEMY_CODE_STORAGE, academyCode);
+        localStorage.setItem(ACADEMY_NAME_STORAGE, academyLabel);
+      } else {
+        localStorage.removeItem(ACADEMY_CODE_STORAGE);
+        localStorage.removeItem(ACADEMY_NAME_STORAGE);
+      }
+    } catch (e) {}
+    renderAcademyBadge();
+    updateAiKeyUi();
+  }
+
+  function renderAcademyBadge() {
+    const badge = $('academyBadge');
+    if (!badge) return;
+    if (!academyCode) {
+      badge.hidden = true;
+      return;
+    }
+    badge.hidden = false;
+    $('academyBadgeName').textContent = academyLabel || academyCode;
+    badge.classList.toggle('inactive', academyInactive);
+    const used = academyUsage && academyUsage.monthCount != null ? academyUsage.monthCount : 0;
+    const usageTxt = academyUsage ? (academyUsage.unlimited ? ` · 이번 달 ${used}회` : ` · 이번 달 ${used}/${academyUsage.monthlyLimit}회`) : '';
+    badge.title = `학원 초대 코드: ${academyCode}${usageTxt} (눌러서 코드 변경)`;
+  }
+
+  function setCodeModalStatus(msg, type) {
+    const el = $('codeModalStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'code-modal-status' + (type ? ' ' + type : '');
+  }
+
+  function openCodeModal(msg) {
+    const modal = $('codeModal');
+    if (!modal) return;
+    modal.hidden = false;
+    const input = $('codeModalInput');
+    input.value = academyCode || '';
+    if (msg) {
+      setCodeModalStatus(msg, '');
+    } else if (academyCode) {
+      const used = academyUsage && academyUsage.monthCount != null ? academyUsage.monthCount : 0;
+      const usageTxt = academyUsage ? (academyUsage.unlimited ? `이번 달 ${used}회 사용 · 무제한` : `이번 달 ${used}/${academyUsage.monthlyLimit}회 사용`) : '';
+      setCodeModalStatus(`현재 코드: ${academyLabel || academyCode} (${academyCode})${usageTxt ? ' · ' + usageTxt : ''}`, '');
+    } else {
+      setCodeModalStatus('', '');
+    }
+    setTimeout(() => { try { input.focus(); input.select(); } catch (e) {} }, 30);
+  }
+
+  function closeCodeModal() {
+    const modal = $('codeModal');
+    if (modal) modal.hidden = true;
+  }
+
+  async function verifyAcademyCode(rawCode, opts) {
+    const options = opts || {};
+    const code = cleanStr(rawCode).toLowerCase();
+    if (!code) return { ok: false, error: '학원 초대 코드를 입력해 주세요.' };
+    if (location.protocol === 'file:') return { ok: false, error: '초대 코드 확인은 배포된 주소에서만 사용할 수 있어요.' };
+    let res;
+    let data = null;
+    try {
+      res = await fetch('/api/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      try { data = await res.json(); } catch (e) {}
+    } catch (e) {
+      return { ok: false, error: '초대 코드 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.' };
+    }
+    if (!res.ok || !data || !data.ok) {
+      const err = (data && (data.error || data.message)) || `초대 코드를 확인하지 못했어요 (HTTP ${res.status}).`;
+      return { ok: false, error: err, code: data && data.code };
+    }
+    academyInactive = false;
+    academyUsage = data.usage || null;
+    saveAcademyCode(data.academy.code, data.academy.name);
+    if (isDefaultAcademyIdentity() && data.academy && data.academy.name) {
+      cfg.academy = data.academy.name;
+      saveCfg();
+      if (typeof syncFormFromState === 'function') syncFormFromState();
+    }
+    if (!options.silent) {
+      const used = academyUsage && academyUsage.monthCount != null ? academyUsage.monthCount : 0;
+      const usageTxt = academyUsage
+        ? (academyUsage.unlimited ? `이번 달 ${used}회 사용 · 무제한` : (academyUsage.limitReached ? `이번 달 한도(${academyUsage.monthlyLimit}회)를 모두 사용했어요` : `이번 달 ${used}/${academyUsage.monthlyLimit}회 사용`))
+        : '';
+      setCodeModalStatus(`확인되었습니다: ${data.academy.name}${usageTxt ? ' · ' + usageTxt : ''}`, 'ok');
+    }
+    return { ok: true, data };
+  }
+
+  async function submitAcademyCode() {
+    const input = $('codeModalInput');
+    const code = cleanStr(input.value).toLowerCase();
+    if (!code) {
+      setCodeModalStatus('학원 초대 코드를 입력해 주세요.', 'err');
+      input.focus();
+      return;
+    }
+    const btn = $('btnCodeSubmit');
+    btn.disabled = true;
+    setCodeModalStatus('확인 중…', '');
+    const r = await verifyAcademyCode(code, { silent: false });
+    btn.disabled = false;
+    if (!r.ok) {
+      setCodeModalStatus(r.error || '초대 코드를 확인하지 못했어요.', 'err');
+      input.focus();
+      return;
+    }
+    showToast('학원 초대 코드가 확인되었어요');
+    const shouldRun = pendingAnalyzeAfterCode;
+    pendingAnalyzeAfterCode = false;
+    setTimeout(() => {
+      closeCodeModal();
+      if (shouldRun) runAiAnalyze();
+    }, 500);
+  }
+
+  $('btnCodeSubmit').addEventListener('click', submitAcademyCode);
+  $('codeModalInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitAcademyCode(); }
+  });
+  $('btnCodeClose').addEventListener('click', () => {
+    pendingAnalyzeAfterCode = false;
+    closeCodeModal();
+  });
+  $('codeModal').addEventListener('click', (e) => {
+    if (e.target === $('codeModal')) {
+      pendingAnalyzeAfterCode = false;
+      closeCodeModal();
+    }
+  });
+  $('academyBadge').addEventListener('click', () => openCodeModal());
+
+  async function initAcademyCode() {
+    let urlCode = '';
+    try {
+      const params = new URLSearchParams(location.search);
+      if (params.has('code')) {
+        urlCode = cleanStr(params.get('code')).toLowerCase();
+        params.delete('code');
+        if (location.protocol !== 'file:') {
+          const rest = params.toString();
+          history.replaceState(null, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
+        }
+      }
+    } catch (e) {}
+    renderAcademyBadge();
+    if (urlCode) {
+      const r = await verifyAcademyCode(urlCode, { silent: true });
+      if (r.ok) {
+        showToast(`학원 초대 코드 확인: ${r.data.academy.name}`);
+      } else {
+        academyInactive = r.code === 'ACADEMY_INACTIVE';
+        setAiStatus(r.error || '초대 코드를 확인하지 못했어요.', 'err');
+        openCodeModal(r.error || '초대 코드를 확인하지 못했어요.');
+      }
+      return;
+    }
+    if (academyCode) {
+      const r = await verifyAcademyCode(academyCode, { silent: true });
+      if (!r.ok && r.code === 'ACADEMY_INACTIVE') {
+        academyInactive = true;
+        renderAcademyBadge();
+      }
+    }
+  }
+
   // ===== AI auto analysis (Gemini via /api/analyze) =====
   let pendingAnalyzeAfterKey = false;
 
@@ -3731,7 +4048,9 @@
   function updateAiKeyUi() {
     const hasKey = !!aiKey;
     const needKey = serverKeyChecked && !serverHasKey && !hasKey;
-    $('aiHint').textContent = '시험지 사진을 최대 8장까지 올린 뒤 누르면 AI가 자동으로 리포트를 채워 줍니다.';
+    $('aiHint').textContent = (serverRequiresCode && !academyCode)
+      ? 'AI 자동 분석을 쓰려면 학원에서 받은 초대 코드가 필요해요. 버튼을 누르면 코드 입력창이 열려요.'
+      : '시험지 사진을 최대 8장까지 올린 뒤 누르면 AI가 자동으로 리포트를 채워 줍니다.';
     $('aiKeyNotice').hidden = !needKey || !$('aiKeyBox').hidden;
   }
 
@@ -3963,6 +4282,14 @@
       return;
     }
 
+    if (serverRequiresCode && !academyCode) {
+      pendingAnalyzeAfterCode = true;
+      openCodeModal('AI 자동 분석을 쓰려면 학원 초대 코드를 한 번만 입력해 주세요.');
+      setAiStatus('AI 자동 분석을 쓰려면 학원 초대 코드를 한 번만 입력해 주세요.', 'err');
+      showToast('학원 초대 코드를 입력해 주세요');
+      return;
+    }
+
     if (!aiKey && !serverHasKey) {
       pendingAnalyzeAfterKey = true;
       setKeyBoxOpen(true);
@@ -3985,6 +4312,7 @@
       const images = await prepareImagesForAI(targetPhotos);
       const payload = { images };
       if (aiKey) payload.apiKey = aiKey;
+      if (academyCode) payload.academyCode = academyCode;
 
       const res = await fetch('/api/analyze', {
         method: 'POST',
@@ -3998,14 +4326,21 @@
       if (!res.ok || !data || !data.ok) {
         const code = data && data.code;
         const msg = (data && (data.message || data.error)) || `AI 분석에 실패했어요 (HTTP ${res.status}).`;
-        if (code === 'NO_API_KEY' || code === 'INVALID_API_KEY' || res.status === 401) {
+        if (code === 'NO_API_KEY' || code === 'INVALID_API_KEY') {
           setKeyBoxOpen(true);
           $('aiKeyInput').focus();
+        } else if (code === 'ACADEMY_CODE_REQUIRED' || code === 'INVALID_ACADEMY_CODE') {
+          pendingAnalyzeAfterCode = true;
+          openCodeModal(msg);
+        } else if (code === 'ACADEMY_INACTIVE') {
+          academyInactive = true;
+          renderAcademyBadge();
         }
         throw new Error(msg);
       }
 
       applyAiReport(data.report || {});
+      if (academyCode) { verifyAcademyCode(academyCode, { silent: true }); }
       setAiStatus('AI 분석 완료! 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 채웠어요. 내용을 확인하고 필요하면 수정하세요.', 'ok');
       showToast('AI 분석 결과를 채웠어요');
     } catch (err) {
@@ -4034,7 +4369,10 @@
       const res = await fetch('/api/analyze', { method: 'GET', cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
-        if (data && data.ok && data.hasServerKey) serverHasKey = true;
+        if (data && data.ok) {
+          if (data.hasServerKey) serverHasKey = true;
+          serverRequiresCode = !!data.requiresAcademyCode;
+        }
       }
     } catch (e) {}
     serverKeyChecked = true;
@@ -4045,7 +4383,9 @@
 
   // Init
   updateAiKeyUi();
+  renderAcademyBadge();
   checkAnalyzeServer();
+  initAcademyCode();
   syncFormFromState();
   renderSavedList();
 })();

@@ -9,6 +9,8 @@
  * 둘 다 없으면 400 NO_API_KEY 안내 JSON을 반환합니다.
  */
 
+const supabase = require('./_supabase');
+
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGES = 8;
@@ -54,6 +56,13 @@ function getConfig(env = process.env) {
     minAttemptMs: positiveNumber(env.GEMINI_MIN_ATTEMPT_MS, MIN_ATTEMPT_TIMEOUT_MS),
     backoffMs: positiveNumber(env.GEMINI_RETRY_BACKOFF_MS, RETRY_BACKOFF_MS)
   };
+}
+
+// 학원 초대 코드 검증 설정: Supabase 환경변수가 있고 REQUIRE_ACADEMY_CODE가 'false'가 아니면 코드 필수
+function getAcademyGate(env = process.env) {
+  const dbConfigured = supabase.isConfigured(env);
+  const flag = String(env.REQUIRE_ACADEMY_CODE == null ? '' : env.REQUIRE_ACADEMY_CODE).trim().toLowerCase();
+  return { dbConfigured, requireCode: dbConfigured && flag !== 'false' };
 }
 
 // Gemini 2.5 계열만 thinkingBudget: 0(사고 토큰 끄기)을 허용합니다. 3.x 이상에 보내면 400 INVALID_ARGUMENT가 납니다.
@@ -484,6 +493,7 @@ module.exports = async function handler(req, res) {
   // 상태 확인용 GET (브라우저에서 주소를 열어도 404 대신 함수가 살아 있음을 확인할 수 있습니다.)
   if (req.method === 'GET') {
     const cfg = getConfig();
+    const gate = getAcademyGate();
     return sendJson(res, 200, {
       ok: true,
       service: 'pamus-exam-report-analyze',
@@ -493,7 +503,9 @@ module.exports = async function handler(req, res) {
       models: cfg.chain,
       maxImages: MAX_IMAGES,
       hasServerKey: Boolean((process.env.GEMINI_API_KEY || '').trim()),
-      message: 'POST 요청으로 { images: [...] } 를 보내면 시험지 사진을 분석합니다. 기본 모델이 붐비면 예비 모델로 자동 재시도합니다.'
+      hasDatabase: gate.dbConfigured,
+      requiresAcademyCode: gate.requireCode,
+      message: 'POST 요청으로 { images: [...], academyCode: "pamus-..." } 를 보내면 시험지 사진을 분석합니다. 기본 모델이 붐비면 예비 모델로 자동 재시도합니다.'
     });
   }
   if (req.method === 'OPTIONS') {
@@ -511,15 +523,111 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const startedAt = Date.now();
+  const usageCtx = { code: null, academyName: null, imageCount: 0, model: '', logged: false };
+
+  // 모든 응답은 finish()로 나가며, 학원 초대 코드가 확인된 요청은 성공/실패 결과를 pamus_usage_logs에 기록합니다.
+  // 로깅 실패는 try/catch로 삼켜 분석 응답을 망가뜨리지 않습니다.
+  async function finish(status, payload) {
+    try {
+      if (usageCtx.code && !usageCtx.logged) {
+        usageCtx.logged = true;
+        const meta = payload && payload.meta && typeof payload.meta === 'object' ? payload.meta : {};
+        const attempts = Array.isArray(meta.attempts) ? meta.attempts : [];
+        const lastAttemptModel = attempts.length ? attempts[attempts.length - 1].model : '';
+        const model = String(meta.model || lastAttemptModel || meta.requestedModel || usageCtx.model || '').slice(0, 80);
+        const row = {
+          code: usageCtx.code,
+          academy_name: usageCtx.academyName,
+          image_count: Number.isFinite(meta.imageCount) ? meta.imageCount : (usageCtx.imageCount || 0),
+          model: model || null,
+          ok: status === 200 && payload && payload.ok === true,
+          status_code: status,
+          elapsed_ms: Math.max(0, Date.now() - startedAt)
+        };
+        const logged = await supabase.insertUsageLog(row);
+        if (!logged || !logged.ok) {
+          console.error('[analyze] usage log failed:', logged && logged.status, logged && logged.error);
+        }
+      }
+    } catch (e) {
+      console.error('[analyze] usage log error:', safeMessage(e && e.message, 200));
+    }
+    return sendJson(res, status, payload);
+  }
+
   try {
     const payload = parseBody(req);
+
+    // ---- 학원 초대 코드 검증 (DB 설정 시 필수, REQUIRE_ACADEMY_CODE=false 면 선택) ----
+    const gate = getAcademyGate();
+    const rawCode = supabase.normalizeCode(payload.academyCode || payload.code || '');
+    if (Array.isArray(payload.images)) usageCtx.imageCount = Math.min(payload.images.length, 99);
+
+    if (gate.dbConfigured) {
+      if (!rawCode) {
+        if (gate.requireCode) {
+          return sendJson(res, 401, {
+            ok: false,
+            code: 'ACADEMY_CODE_REQUIRED',
+            error: '유효한 학원 초대 코드를 입력해 주세요.',
+            message: 'AI 자동 분석을 쓰려면 학원 초대 코드를 한 번만 입력해 주세요.'
+          });
+        }
+      } else if (!supabase.isValidCode(rawCode)) {
+        return sendJson(res, 401, {
+          ok: false,
+          code: 'INVALID_ACADEMY_CODE',
+          error: '유효한 학원 초대 코드를 입력해 주세요.'
+        });
+      } else {
+        const found = await supabase.getAcademy(rawCode);
+        if (!found.ok) {
+          console.error('[analyze] academy lookup failed:', found.status, found.error);
+          return sendJson(res, 503, {
+            ok: false,
+            code: 'USAGE_DB_ERROR',
+            error: '사용량 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+          });
+        }
+        const academy = found.data;
+        if (!academy) {
+          return sendJson(res, 401, {
+            ok: false,
+            code: 'INVALID_ACADEMY_CODE',
+            error: '유효한 학원 초대 코드를 입력해 주세요.'
+          });
+        }
+        if (academy.active === false) {
+          return sendJson(res, 403, {
+            ok: false,
+            code: 'ACADEMY_INACTIVE',
+            error: '사용이 중지된 초대 코드입니다. 관리자에게 문의해 주세요.'
+          });
+        }
+        if (academy.monthly_limit != null) {
+          const limit = Number(academy.monthly_limit);
+          const used = await supabase.countMonthUsage(academy.code);
+          if (used != null && used >= limit) {
+            return sendJson(res, 429, {
+              ok: false,
+              code: 'MONTHLY_LIMIT_EXCEEDED',
+              error: '이번 달 AI 분석 한도를 초과했습니다.',
+              message: `이번 달 사용 한도(${limit}회)를 모두 사용했습니다. 관리자에게 문의해 주세요.`
+            });
+          }
+        }
+        usageCtx.code = academy.code;
+        usageCtx.academyName = academy.name;
+      }
+    }
 
     const serverKey = (process.env.GEMINI_API_KEY || '').trim();
     const requestKey = typeof payload.apiKey === 'string' ? payload.apiKey.trim() : '';
     const apiKey = serverKey || requestKey;
 
     if (!apiKey) {
-      return sendJson(res, 400, {
+      return finish(400, {
         ok: false,
         code: 'NO_API_KEY',
         error: 'API 키를 설정해 주세요.',
@@ -528,9 +636,10 @@ module.exports = async function handler(req, res) {
     }
 
     const images = normalizeImages(payload);
+    usageCtx.imageCount = images.length;
 
     const cfg = getConfig();
-    const startedAt = Date.now();
+    usageCtx.model = cfg.primary;
     const deadline = startedAt + cfg.totalBudgetMs;
     const parts = [{ text: PROMPT }].concat(
       images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } }))
@@ -567,7 +676,7 @@ module.exports = async function handler(req, res) {
 
       if (attempt.ok) {
         const report = normalizeReport(attempt.parsed);
-        return sendJson(res, 200, {
+        return finish(200, {
           ok: true,
           report,
           meta: {
@@ -578,6 +687,7 @@ module.exports = async function handler(req, res) {
             attempts,
             imageCount: images.length,
             keySource: serverKey ? 'server' : 'client',
+            academy: usageCtx.code ? { code: usageCtx.code, name: usageCtx.academyName } : null,
             elapsedMs: Date.now() - startedAt
           }
         });
@@ -597,13 +707,14 @@ module.exports = async function handler(req, res) {
       attempts,
       imageCount: images.length,
       keySource: serverKey ? 'server' : 'client',
+      academy: usageCtx.code ? { code: usageCtx.code, name: usageCtx.academyName } : null,
       elapsedMs: Date.now() - startedAt,
       ...(lastFailure && lastFailure.detail ? { lastError: safeMessage(lastFailure.detail, 200) } : {})
     };
 
     // 시간 예산 안에서 시도 자체를 못 한 경우
     if (!lastFailure) {
-      return sendJson(res, 504, {
+      return finish(504, {
         ok: false,
         code: 'GEMINI_TIMEOUT',
         error: 'AI 분석 시간이 초과되었습니다.',
@@ -614,7 +725,7 @@ module.exports = async function handler(req, res) {
 
     // 즉시 종료 계열(키 오류·빈 응답·JSON 오류·잘못된 요청)은 기존 안내를 유지합니다.
     if (lastFailure.kind === 'auth') {
-      return sendJson(res, 401, {
+      return finish(401, {
         ok: false,
         code: 'INVALID_API_KEY',
         error: 'Gemini API 키가 올바르지 않거나 사용 권한이 없습니다.',
@@ -623,7 +734,7 @@ module.exports = async function handler(req, res) {
       });
     }
     if (lastFailure.kind === 'empty') {
-      return sendJson(res, 502, {
+      return finish(502, {
         ok: false,
         code: 'EMPTY_RESPONSE',
         error: 'AI가 분석 결과를 만들지 못했습니다.',
@@ -634,7 +745,7 @@ module.exports = async function handler(req, res) {
       });
     }
     if (lastFailure.kind === 'invalid_json') {
-      return sendJson(res, 502, {
+      return finish(502, {
         ok: false,
         code: 'INVALID_JSON_RESPONSE',
         error: 'AI 응답을 JSON으로 해석하지 못했습니다.',
@@ -643,7 +754,7 @@ module.exports = async function handler(req, res) {
       });
     }
     if (!lastFailure.retryable) {
-      return sendJson(res, 502, {
+      return finish(502, {
         ok: false,
         code: 'GEMINI_ERROR',
         error: 'Gemini API 호출에 실패했습니다.',
@@ -654,7 +765,7 @@ module.exports = async function handler(req, res) {
 
     // 모든 모델이 과부하·한도·모델 미제공·시간 초과 같은 일시 오류로 실패한 경우 → 깔끔한 한국어 안내
     if (lastFailure.kind === 'quota') {
-      return sendJson(res, 429, {
+      return finish(429, {
         ok: false,
         code: 'GEMINI_QUOTA',
         error: 'Gemini API 무료 사용량을 초과했거나 요청이 많습니다.',
@@ -663,7 +774,7 @@ module.exports = async function handler(req, res) {
       });
     }
     if (lastFailure.kind === 'timeout') {
-      return sendJson(res, 504, {
+      return finish(504, {
         ok: false,
         code: 'GEMINI_TIMEOUT',
         error: 'AI 분석 시간이 초과되었습니다.',
@@ -672,7 +783,7 @@ module.exports = async function handler(req, res) {
       });
     }
     if (lastFailure.kind === 'network') {
-      return sendJson(res, 502, {
+      return finish(502, {
         ok: false,
         code: 'UPSTREAM_UNREACHABLE',
         error: 'AI 분석 서버에 연결하지 못했습니다.',
@@ -680,7 +791,7 @@ module.exports = async function handler(req, res) {
         meta: failureMeta
       });
     }
-    return sendJson(res, 503, {
+    return finish(503, {
       ok: false,
       code: 'GEMINI_UNAVAILABLE',
       error: 'AI 모델이 일시적으로 응답하지 않습니다.',
@@ -689,14 +800,14 @@ module.exports = async function handler(req, res) {
     });
   } catch (err) {
     if (err && err.statusCode) {
-      return sendJson(res, err.statusCode, {
+      return finish(err.statusCode, {
         ok: false,
         code: err.code || 'BAD_REQUEST',
         error: err.message || '요청을 처리하지 못했습니다.'
       });
     }
     console.error('[analyze] unexpected error:', safeMessage(err && err.stack ? err.stack : err, 800));
-    return sendJson(res, 500, {
+    return finish(500, {
       ok: false,
       code: 'INTERNAL_ERROR',
       error: '서버 내부 오류가 발생했습니다.',

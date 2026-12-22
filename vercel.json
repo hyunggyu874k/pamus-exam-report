@@ -2,6 +2,22 @@
   "functions": {
     "api/analyze.js": {
       "maxDuration": 60
+    },
+    "api/verify-code.js": {
+      "maxDuration": 20
+    },
+    "api/admin.js": {
+      "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin.html"
+    }
+  ]
 }

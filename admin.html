@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>관리자 · 파머스영어 내신 리포트</title>
+<meta name="theme-color" content="#0F2942">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<style>
+  :root {
+    --ground: #F4F6F8;
+    --card: #FFFFFF;
+    --fill: #F1F4F7;
+    --text: #111827;
+    --quiet: #64748B;
+    --faint: #94A3B8;
+    --navy: #162B49;
+    --navy-2: #1E3A5F;
+    --green: #143A2F;
+    --green-2: #1E6B52;
+    --accent: #1E6B52;
+    --accent-soft: #E6F2ED;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --red: #B91C1C;
+    --red-soft: #FEE2E2;
+    --blue: #1D4ED8;
+    --blue-soft: #DBEAFE;
+    --line: rgba(15, 23, 42, 0.09);
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0D1117;
+      --card: #161B22;
+      --fill: rgba(255, 255, 255, 0.06);
+      --text: #F3F4F6;
+      --quiet: #9BA6B4;
+      --faint: #6B7685;
+      --navy: #0F1E33;
+      --navy-2: #16304F;
+      --green: #0E2A22;
+      --green-2: #19543F;
+      --accent: #4ADE9C;
+      --accent-soft: rgba(74, 222, 156, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --blue: #93C5FD;
+      --blue-soft: rgba(147, 197, 253, 0.16);
+      --line: rgba(255, 255, 255, 0.09);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--ground);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  input, textarea {
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  input:focus, textarea:focus { border-color: var(--green-2); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea { resize: vertical; min-height: 68px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* ---------- Top bar ---------- */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(110deg, var(--green) 0%, var(--navy) 100%);
+    color: #FFFFFF;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
+  .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .brand-sub { font-size: 11.5px; opacity: 0.78; }
+  .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .month-chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ghost-btn {
+    font-size: 12px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 7px 12px;
+    white-space: nowrap;
+  }
+  .ghost-btn:hover { background: rgba(255, 255, 255, 0.2); }
+  .ghost-btn[hidden] { display: none; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 48px; }
+
+  /* ---------- Login ---------- */
+  .login-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px 60px;
+  }
+  .login-card {
+    width: min(400px, 100%);
+    background: var(--card);
+    border-radius: 22px;
+    padding: 26px 22px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .lock-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    background: var(--green);
+    color: #FFFFFF;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .login-card h1 { margin: 2px 0 0; font-size: 20px; letter-spacing: -0.02em; }
+  .login-card p { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.55; }
+  .login-card label { font-size: 12px; font-weight: 700; color: var(--quiet); margin-top: 4px; }
+  .primary-btn {
+    min-height: 48px;
+    border-radius: 13px;
+    background: var(--green);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 0 16px;
+    transition: opacity 120ms ease;
+  }
+  .primary-btn:disabled { opacity: 0.6; cursor: wait; }
+  .login-msg { font-size: 12.5px; font-weight: 600; color: var(--red); min-height: 18px; line-height: 1.45; }
+  .login-msg.ok { color: var(--accent); }
+
+  /* ---------- Sections ---------- */
+  [hidden] { display: none !important; }
+  .section { margin-top: 22px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin: 0 2px 10px;
+  }
+  .section-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+  .section-note { font-size: 11.5px; color: var(--quiet); }
+
+  /* ---------- KPI ---------- */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kpi {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 15px 15px 13px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--quiet); display: flex; align-items: center; gap: 5px; }
+  .kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi-value small { font-size: 12px; font-weight: 700; color: var(--quiet); margin-left: 3px; letter-spacing: 0; }
+  .kpi-sub { font-size: 11.5px; color: var(--quiet); margin-top: 4px; }
+  .kpi.accent .kpi-value { color: var(--accent); }
+  @media (max-width: 720px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ---------- Issue form ---------- */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .form-grid { display: grid; grid-template-columns: 1.1fr 1.2fr 0.8fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .field .hint { font-size: 11px; color: var(--faint); font-weight: 500; }
+  .form-grid .span-2 { grid-column: span 2; }
+  @media (max-width: 720px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .span-2 { grid-column: auto; }
+  }
+  .form-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .form-foot .primary-btn { min-height: 44px; padding: 0 20px; font-size: 14px; width: auto; }
+  .form-msg { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .form-msg.err { color: var(--red); }
+  .form-msg.ok { color: var(--accent); }
+
+  /* ---------- Academy cards ---------- */
+  .academy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .academy-grid { grid-template-columns: 1fr; } }
+  .academy {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    min-width: 0;
+    border-left: 4px solid var(--green-2);
+  }
+  .academy.inactive { border-left-color: var(--amber); }
+  .academy-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .academy-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; word-break: break-word; }
+  .academy-code { font-size: 12px; color: var(--quiet); margin-top: 2px; word-break: break-all; }
+  .status-pill {
+    flex-shrink: 0;
+    font-size: 11px; font-weight: 800;
+    padding: 4px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap;
+  }
+  .status-pill.off { background: var(--amber-soft); color: var(--amber); }
+  .academy-memo { font-size: 12px; color: var(--quiet); background: var(--fill); border-radius: 10px; padding: 7px 9px; word-break: break-word; }
+  .academy-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { background: var(--fill); border-radius: 12px; padding: 9px 10px; min-width: 0; }
+  .stat-label { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+  .stat-value { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 1px; }
+  .stat-value small { font-size: 11px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
+  .limit-bar { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin-top: 6px; }
+  .limit-bar > span { display: block; height: 100%; background: var(--green-2); border-radius: 999px; }
+  .limit-bar.warn > span { background: var(--amber); }
+  .academy-last { font-size: 11.5px; color: var(--quiet); }
+  .academy-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip-btn {
+    font-size: 12px; font-weight: 700;
+    border-radius: 999px;
+    padding: 8px 12px;
+    background: var(--fill);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .chip-btn:hover { filter: brightness(0.97); }
+  .chip-btn.primary { background: var(--green); color: #FFFFFF; }
+  .chip-btn.warn { background: var(--amber-soft); color: var(--amber); }
+  .chip-btn.danger { background: var(--red-soft); color: var(--red); }
+
+  /* ---------- Logs table ---------- */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.logs { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 620px; }
+  table.logs th {
+    text-align: left; font-size: 11px; font-weight: 700; color: var(--quiet);
+    padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  table.logs td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.logs tr:last-child td { border-bottom: 0; }
+  .ok-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .ok-badge.fail { background: var(--red-soft); color: var(--red); }
+  .empty { font-size: 12.5px; color: var(--quiet); padding: 16px 4px; text-align: center; }
+
+  /* ---------- Edit modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(8, 12, 20, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: min(440px, 100%);
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    display: flex; flex-direction: column; gap: 11px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .modal-head strong { font-size: 16px; letter-spacing: -0.01em; }
+  .modal-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 4px; }
+  .modal-actions .right { display: flex; gap: 8px; margin-left: auto; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #111827; color: #FFFFFF;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+    z-index: 120; white-space: nowrap;
+    max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .footer-note { margin-top: 26px; text-align: center; font-size: 11.5px; color: var(--faint); }
+  .footer-note a { color: var(--quiet); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img src="/icons/icon-192.png" alt="">
+    <div>
+      <div class="brand-name">파머스영어 내신 리포트</div>
+      <div class="brand-sub">학원 초대 코드 · 사용량 관리자</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="month-chip" id="monthChip">—</span>
+    <button class="ghost-btn" id="btnRefresh" type="button" hidden>↻ 새로고침</button>
+    <button class="ghost-btn" id="btnLogout" type="button" hidden>로그아웃</button>
+  </div>
+</header>
+
+<!-- 로그인 -->
+<section class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="lock-icon" aria-hidden="true">🔐</div>
+    <h1>관리자 로그인</h1>
+    <p>등록된 학원 초대 코드 발급과 AI 자동 분석 사용량을 확인하는 운영 화면입니다. 관리자 비밀번호를 입력해 주세요.</p>
+    <label for="pwInput">관리자 비밀번호</label>
+    <input id="pwInput" type="password" autocomplete="current-password" placeholder="관리자 비밀번호" enterkeyhint="go">
+    <button class="primary-btn" id="btnLogin" type="submit">들어가기</button>
+    <div class="login-msg" id="loginMsg" role="alert"></div>
+  </form>
+</section>
+
+<!-- 대시보드 -->
+<main class="wrap" id="dashView" hidden>
+  <section aria-label="핵심 지표">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">🏫 등록 학원</div>
+        <div class="kpi-value" id="kpiAcademies">0<small>곳</small></div>
+        <div class="kpi-sub" id="kpiAcademiesSub">사용 중 0곳</div>
+      </div>
+      <div class="kpi accent">
+        <div class="kpi-label">📅 이번 달 분석</div>
+        <div class="kpi-value" id="kpiMonth">0<small>회</small></div>
+        <div class="kpi-sub" id="kpiMonthSub">성공 기준 · 실패 0회</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">∑ 누적 분석</div>
+        <div class="kpi-value" id="kpiTotal">0<small>회</small></div>
+        <div class="kpi-sub" id="kpiTotalSub">성공 누적 · 실패 0회</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">☀️ 오늘 분석</div>
+        <div class="kpi-value" id="kpiToday">0<small>회</small></div>
+        <div class="kpi-sub">한국시간(KST) 기준</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="새 학원 코드 발급">
+    <div class="section-head">
+      <div class="section-title">＋ 새 학원 코드 발급</div>
+      <div class="section-note">코드를 받은 학원은 전용 링크로 앱을 열면 바로 사용할 수 있어요</div>
+    </div>
+    <form class="card" id="issueForm" autocomplete="off">
+      <div class="form-grid">
+        <div class="field">
+          <label for="newCode">학원 코드 (초대 코드)</label>
+          <input id="newCode" type="text" placeholder="예: pamus-gangnam" autocapitalize="off" spellcheck="false" required>
+          <span class="hint">영문 소문자 · 숫자 · 하이픈 (2~40자)</span>
+        </div>
+        <div class="field">
+          <label for="newName">학원명</label>
+          <input id="newName" type="text" placeholder="예: 파머스영어 강남캠퍼스" required>
+        </div>
+        <div class="field">
+          <label for="newLimit">월 한도 (비우면 무제한)</label>
+          <input id="newLimit" type="number" min="0" max="100000" step="1" placeholder="무제한">
+          <span class="hint">월 최대 AI 분석 성공 횟수</span>
+        </div>
+        <div class="field span-2">
+          <label for="newMemo">메모 (선택)</label>
+          <input id="newMemo" type="text" placeholder="예: 원장님 성함 · 연락처 · 파일럿 메모">
+        </div>
+      </div>
+      <div class="form-foot">
+        <button class="primary-btn" id="btnIssue" type="submit">코드 발급하기</button>
+        <div class="form-msg" id="issueMsg" role="status"></div>
+      </div>
+    </form>
+  </section>
+
+  <section class="section" aria-label="학원별 현황">
+    <div class="section-head">
+      <div class="section-title">📚 학원별 사용량</div>
+      <div class="section-note" id="academyNote"></div>
+    </div>
+    <div class="academy-grid" id="academyList"></div>
+    <div class="empty" id="academyEmpty" hidden>등록된 학원 코드가 아직 없어요. 위에서 첫 코드를 발급해 보세요.</div>
+  </section>
+
+  <section class="section" aria-label="최근 분석 로그">
+    <div class="section-head">
+      <div class="section-title">🧾 최근 분석 로그</div>
+      <div class="section-note">최근 50건 · 최신순</div>
+    </div>
+    <div class="card" style="padding:6px 6px 2px">
+      <div class="table-scroll">
+        <table class="logs">
+          <thead>
+            <tr>
+              <th>시각 (KST)</th>
+              <th>학원</th>
+              <th>장수</th>
+              <th>모델</th>
+              <th>결과</th>
+              <th>소요</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="logEmpty" hidden>아직 기록된 분석 로그가 없어요.</div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    초대 코드 확인·사용량 기록은 <a href="/">파머스영어 내신 리포트</a> 앱의 AI 자동 분석에서 자동으로 이뤄집니다.
+  </div>
+</main>
+
+<!-- 학원 수정 모달 -->
+<div class="modal" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="editTitle">학원 정보 수정</strong>
+      <button class="chip-btn" type="button" id="btnEditClose">닫기</button>
+    </div>
+    <div class="field">
+      <label>학원 코드</label>
+      <div class="mono" id="editCode" style="font-size:13px;color:var(--quiet)"></div>
+    </div>
+    <div class="field">
+      <label for="editName">학원명</label>
+      <input id="editName" type="text" maxlength="80">
+    </div>
+    <div class="field">
+      <label for="editMemo">메모 (원장님 이름 · 연락처 · 파일럿 메모)</label>
+      <textarea id="editMemo" maxlength="300" rows="2"></textarea>
+    </div>
+    <div class="field">
+      <label for="editLimit">월 한도 (비우면 무제한)</label>
+      <input id="editLimit" type="number" min="0" max="100000" step="1" placeholder="무제한">
+    </div>
+    <div class="form-msg" id="editMsg" role="status"></div>
+    <div class="modal-actions">
+      <button class="chip-btn danger" type="button" id="btnDelete">코드 삭제</button>
+      <div class="right">
+        <button class="chip-btn" type="button" id="btnEditCancel">취소</button>
+        <button class="chip-btn primary" type="button" id="btnEditSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const PW_KEY = 'pamus_admin_pw';
+  const LINK_BASE = 'https://pamus-exam-report.vercel.app';
+  let adminPw = '';
+  let dashboard = null;
+  let editing = null;
+  let toastTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function kstParts(d) {
+    const k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    return { y: k.getUTCFullYear(), m: k.getUTCMonth() + 1, d: k.getUTCDate(), hh: k.getUTCHours(), mi: k.getUTCMinutes() };
+  }
+  const p2 = (n) => String(n).padStart(2, '0');
+  function fmtDateTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '-';
+    const p = kstParts(d);
+    return `${p.y}.${p2(p.m)}.${p2(p.d)} ${p2(p.hh)}:${p2(p.mi)}`;
+  }
+  function fmtDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '-';
+    const p = kstParts(d);
+    return `${p.y}.${p2(p.m)}.${p2(p.d)}`;
+  }
+  function fmtElapsed(ms) {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n < 0) return '-';
+    if (n < 1000) return `${n}ms`;
+    return `${(n / 1000).toFixed(1)}초`;
+  }
+
+  async function api(method, body, query) {
+    let url = '/api/admin';
+    if (query) {
+      const qs = new URLSearchParams(query).toString();
+      if (qs) url += `?${qs}`;
+    }
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-password': adminPw
+      },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      cache: 'no-store'
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  // ---------- views ----------
+  function showLogin(msg) {
+    $('loginView').hidden = false;
+    $('dashView').hidden = true;
+    $('btnRefresh').hidden = true;
+    $('btnLogout').hidden = true;
+    $('monthChip').textContent = '—';
+    $('loginMsg').textContent = msg || '';
+    $('loginMsg').classList.remove('ok');
+    setTimeout(() => { try { $('pwInput').focus(); } catch (e) {} }, 30);
+  }
+
+  function showDashboard(data) {
+    dashboard = data;
+    $('loginView').hidden = true;
+    $('dashView').hidden = false;
+    $('btnRefresh').hidden = false;
+    $('btnLogout').hidden = false;
+    $('monthChip').textContent = `${data.month} · ${fmtDateTime(data.generatedAt)} 기준`;
+    renderKpis(data);
+    renderAcademies(data);
+    renderLogs(data);
+  }
+
+  function renderKpis(data) {
+    const t = data.totals || {};
+    $('kpiAcademies').innerHTML = `${t.academyCount || 0}<small>곳</small>`;
+    $('kpiAcademiesSub').textContent = `사용 중 ${t.activeCount || 0}곳`;
+    $('kpiMonth').innerHTML = `${t.monthCount || 0}<small>회</small>`;
+    $('kpiMonthSub').textContent = `이번 달 성공 · 실패 ${t.monthFail || 0}회`;
+    $('kpiTotal').innerHTML = `${t.totalCount || 0}<small>회</small>`;
+    $('kpiTotalSub').textContent = `누적 성공 · 실패 ${t.totalFail || 0}회`;
+    $('kpiToday').innerHTML = `${t.todayCount || 0}<small>회</small>`;
+  }
+
+  function linkFor(code) {
+    return `${LINK_BASE}/?code=${encodeURIComponent(code)}`;
+  }
+
+  function renderAcademies(data) {
+    const list = $('academyList');
+    const items = data.academies || [];
+    $('academyNote').textContent = `${items.length}곳 · 이번 달(${data.month}) 성공 기준`;
+    $('academyEmpty').hidden = items.length > 0;
+    list.innerHTML = items.map((a) => {
+      const u = a.usage || {};
+      const active = a.active !== false;
+      const limit = a.monthly_limit;
+      const used = u.monthCount == null ? 0 : u.monthCount;
+      const limitTxt = limit == null ? '무제한' : `${used}<small> / ${limit}회</small>`;
+      const pct = limit == null || limit === 0 ? (used > 0 ? 100 : 0) : Math.min(100, Math.round((used / limit) * 100));
+      const warn = limit != null && used >= limit;
+      return `
+      <article class="academy ${active ? '' : 'inactive'}" data-code="${esc(a.code)}">
+        <div class="academy-top">
+          <div style="min-width:0">
+            <div class="academy-name">${esc(a.name)}</div>
+            <div class="academy-code mono">${esc(a.code)}</div>
+          </div>
+          <span class="status-pill ${active ? '' : 'off'}">${active ? '● 사용 중' : '⏸ 사용 중지'}</span>
+        </div>
+        ${a.memo ? `<div class="academy-memo">${esc(a.memo)}</div>` : ''}
+        <div class="academy-stats">
+          <div class="stat">
+            <div class="stat-label">이번 달 / 한도</div>
+            <div class="stat-value">${limitTxt}</div>
+            ${limit == null ? '' : `<div class="limit-bar ${warn ? 'warn' : ''}"><span style="width:${pct}%"></span></div>`}
+          </div>
+          <div class="stat">
+            <div class="stat-label">누적 (성공/실패)</div>
+            <div class="stat-value">${u.totalOk || 0}<small> / </small>${u.totalFail || 0}<small>회</small></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">마지막 사용</div>
+            <div class="stat-value" style="font-size:13px">${u.lastUsedAt ? fmtDate(u.lastUsedAt) : '-'}</div>
+          </div>
+        </div>
+        <div class="academy-last">이번 달 성공 ${u.monthOk || 0}회 · 실패 ${u.monthFail || 0}회${u.lastUsedAt ? ` · 마지막 사용 ${fmtDateTime(u.lastUsedAt)}` : ''}</div>
+        <div class="academy-actions">
+          <button class="chip-btn primary" type="button" data-act="copy">🔗 전용 링크 복사</button>
+          <button class="chip-btn" type="button" data-act="edit">수정</button>
+          <button class="chip-btn ${active ? 'warn' : ''}" type="button" data-act="toggle">${active ? '사용 중지' : '사용 재개'}</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function renderLogs(data) {
+    const logs = data.recentLogs || [];
+    $('logEmpty').hidden = logs.length > 0;
+    $('logBody').innerHTML = logs.map((l) => {
+      const ok = l.ok === true;
+      return `
+      <tr>
+        <td class="mono" style="white-space:nowrap">${fmtDateTime(l.created_at)}</td>
+        <td>${esc(l.academy_name || l.code)}</td>
+        <td>${Number.isFinite(Number(l.image_count)) ? Number(l.image_count) : '-'}장</td>
+        <td class="mono" style="font-size:11.5px">${esc(l.model || '-')}</td>
+        <td><span class="ok-badge ${ok ? '' : 'fail'}">${ok ? '성공' : '실패'} · ${esc(l.status_code == null ? '-' : l.status_code)}</span></td>
+        <td style="white-space:nowrap">${fmtElapsed(l.elapsed_ms)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadDashboard(showBusy) {
+    if (showBusy) $('btnRefresh').disabled = true;
+    const r = await api('GET');
+    if (showBusy) $('btnRefresh').disabled = false;
+    if (r.status === 401) {
+      sessionStorage.removeItem(PW_KEY);
+      adminPw = '';
+      showLogin('비밀번호가 올바르지 않습니다. 다시 입력해 주세요.');
+      return false;
+    }
+    if (!r.ok || !r.data || !r.data.ok) {
+      const msg = (r.data && r.data.error) || `현황을 불러오지 못했어요 (HTTP ${r.status}).`;
+      if ($('dashView').hidden) showLogin(msg);
+      else toast(msg);
+      return false;
+    }
+    showDashboard(r.data);
+    return true;
+  }
+
+  // ---------- login ----------
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = $('pwInput').value.trim();
+    if (!pw) {
+      $('loginMsg').textContent = '관리자 비밀번호를 입력해 주세요.';
+      return;
+    }
+    adminPw = pw;
+    $('btnLogin').disabled = true;
+    const ok = await loadDashboard(false);
+    $('btnLogin').disabled = false;
+    if (ok) {
+      sessionStorage.setItem(PW_KEY, pw);
+      $('pwInput').value = '';
+      $('loginMsg').textContent = '';
+    }
+  });
+
+  $('btnLogout').addEventListener('click', () => {
+    sessionStorage.removeItem(PW_KEY);
+    adminPw = '';
+    dashboard = null;
+    showLogin('');
+    toast('로그아웃했어요');
+  });
+
+  $('btnRefresh').addEventListener('click', async () => {
+    const ok = await loadDashboard(true);
+    if (ok) toast('새로고침했어요');
+  });
+
+  // ---------- issue form ----------
+  $('issueForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('issueMsg');
+    msg.className = 'form-msg';
+    const code = $('newCode').value.trim().toLowerCase();
+    const name = $('newName').value.trim();
+    const memo = $('newMemo').value.trim();
+    const limitRaw = $('newLimit').value.trim();
+    if (!code || !name) {
+      msg.textContent = '학원 코드와 학원명을 입력해 주세요.';
+      msg.classList.add('err');
+      return;
+    }
+    if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(code)) {
+      msg.textContent = '코드는 영문 소문자·숫자·하이픈으로 2~40자여야 해요. (예: pamus-gangnam)';
+      msg.classList.add('err');
+      return;
+    }
+    const body = { code, name, memo: memo || null, monthly_limit: limitRaw === '' ? null : Number(limitRaw) };
+    $('btnIssue').disabled = true;
+    const r = await api('POST', body);
+    $('btnIssue').disabled = false;
+    if (!r.ok || !r.data || !r.data.ok) {
+      msg.textContent = (r.data && r.data.error) || `코드를 발급하지 못했어요 (HTTP ${r.status}).`;
+      msg.classList.add('err');
+      return;
+    }
+    $('issueForm').reset();
+    msg.textContent = `'${code}' 코드를 발급했어요. 전용 링크: ${linkFor(code)}`;
+    msg.classList.add('ok');
+    toast('새 학원 코드를 발급했어요');
+    await loadDashboard(false);
+  });
+
+  // ---------- academy actions ----------
+  $('academyList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const card = btn.closest('.academy');
+    const code = card && card.dataset.code;
+    if (!code || !dashboard) return;
+    const item = (dashboard.academies || []).find((a) => a.code === code);
+    if (!item) return;
+    const act = btn.dataset.act;
+
+    if (act === 'copy') {
+      const url = linkFor(code);
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('전용 링크를 복사했어요');
+      } catch (err) {
+        window.prompt('아래 주소를 복사해 주세요.', url);
+      }
+      return;
+    }
+    if (act === 'edit') {
+      openEdit(item);
+      return;
+    }
+    if (act === 'toggle') {
+      const next = item.active === false;
+      btn.disabled = true;
+      const r = await api('PATCH', { code, active: next });
+      btn.disabled = false;
+      if (!r.ok || !r.data || !r.data.ok) {
+        toast((r.data && r.data.error) || '상태를 바꾸지 못했어요');
+        return;
+      }
+      toast(next ? '코드를 다시 사용할 수 있게 했어요' : '코드 사용을 중지했어요');
+      await loadDashboard(false);
+    }
+  });
+
+  // ---------- edit modal ----------
+  function openEdit(item) {
+    editing = item;
+    $('editTitle').textContent = '학원 정보 수정';
+    $('editCode').textContent = item.code;
+    $('editName').value = item.name || '';
+    $('editMemo').value = item.memo || '';
+    $('editLimit').value = item.monthly_limit == null ? '' : String(item.monthly_limit);
+    $('editMsg').textContent = '';
+    $('editMsg').className = 'form-msg';
+    $('editModal').hidden = false;
+    setTimeout(() => { try { $('editName').focus(); } catch (e) {} }, 30);
+  }
+  function closeEdit() {
+    editing = null;
+    $('editModal').hidden = true;
+  }
+  $('btnEditClose').addEventListener('click', closeEdit);
+  $('btnEditCancel').addEventListener('click', closeEdit);
+  $('editModal').addEventListener('click', (e) => { if (e.target === $('editModal')) closeEdit(); });
+
+  $('btnEditSave').addEventListener('click', async () => {
+    if (!editing) return;
+    const name = $('editName').value.trim();
+    const memo = $('editMemo').value.trim();
+    const limitRaw = $('editLimit').value.trim();
+    const msg = $('editMsg');
+    msg.className = 'form-msg';
+    if (!name) {
+      msg.textContent = '학원명을 입력해 주세요.';
+      msg.classList.add('err');
+      return;
+    }
+    $('btnEditSave').disabled = true;
+    const r = await api('PATCH', {
+      code: editing.code,
+      name,
+      memo: memo || null,
+      monthly_limit: limitRaw === '' ? null : Number(limitRaw)
+    });
+    $('btnEditSave').disabled = false;
+    if (!r.ok || !r.data || !r.data.ok) {
+      msg.textContent = (r.data && r.data.error) || '수정하지 못했어요.';
+      msg.classList.add('err');
+      return;
+    }
+    closeEdit();
+    toast('학원 정보를 수정했어요');
+    await loadDashboard(false);
+  });
+
+  $('btnDelete').addEventListener('click', async () => {
+    if (!editing) return;
+    const code = editing.code;
+    if (!window.confirm(`'${code}' 코드를 삭제할까요?\n이 코드의 사용량 로그도 함께 삭제되며 되돌릴 수 없습니다.`)) return;
+    $('btnDelete').disabled = true;
+    const r = await api('DELETE', undefined, { code });
+    $('btnDelete').disabled = false;
+    if (!r.ok || !r.data || !r.data.ok) {
+      $('editMsg').textContent = (r.data && r.data.error) || '삭제하지 못했어요.';
+      $('editMsg').classList.add('err');
+      return;
+    }
+    closeEdit();
+    toast('학원 코드를 삭제했어요');
+    await loadDashboard(false);
+  });
+
+  // ---------- boot ----------
+  (async function boot() {
+    try { adminPw = sessionStorage.getItem(PW_KEY) || ''; } catch (e) { adminPw = ''; }
+    if (adminPw) {
+      const ok = await loadDashboard(false);
+      if (ok) return;
+    }
+    showLogin('');
+  })();
+})();
+</script>
+</body>
+</html>

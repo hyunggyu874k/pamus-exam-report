@@ -87,6 +87,22 @@ pamus-exam-report/
 - **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축(8장 합계 원본 약 2.5MB 이하)해 요청 본문(base64 약 3.33MB)이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다. 서버도 base64 합계 4.3MB 초과 요청은 `413 PAYLOAD_TOO_LARGE`로 막습니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
 
+## 학원 초대 코드 · 사용량 DB · 관리자 페이지 (`/admin`)
+
+학원별로 발급한 **초대 코드**로 AI 자동 분석 사용을 확인하고, 사용량을 Supabase에 기록한 뒤 `/admin`에서 현황을 봅니다. (기존 openbuild 갤러리 테이블과 분리된 `pamus_academies`, `pamus_usage_logs` 두 테이블만 사용)
+
+- **DB 스키마**: [`sql/schema.sql`](sql/schema.sql) — Supabase SQL Editor에서 실행 (idempotent, RLS 활성화 + anon 접근 차단, 서비스 롤 전용). 초기 시드: `pamus-gileum` → `파머스영어 길음캠퍼스` (무제한)
+- **초대 코드 흐름**
+  - 학원 전용 링크 `https://pamus-exam-report.vercel.app/?code=pamus-gileum` 로 열면 코드를 자동 확인·저장하고, 기본 학원명이면 학원명을 자동으로 세팅합니다(주소창의 `code`는 정리됨).
+  - 코드는 브라우저 `localStorage`(`pamus_academy_code_v1`)에 저장되어 다시 묻지 않습니다. 상단 왼쪽 작은 배지(`학원명 · 코드 변경`)로 바꿀 수 있고, 코드가 없으면 AI 자동 분석을 누를 때 입력 모달이 열립니다.
+  - 저장된 학생 리포트 보기·수동 입력·`예시 채우기`는 코드 없이도 그대로 동작합니다.
+- **API**
+  - `POST /api/verify-code` `{ code }` → `{ ok, academy:{code,name}, usage:{monthCount, monthlyLimit, unlimited, remaining, limitReached} }` (없는 코드 401, 중지된 코드 403)
+  - `POST /api/analyze` — 요청 본문의 `academyCode` 검증. DB 설정 시 필수(`REQUIRE_ACADEMY_CODE=false`로만 해제). 코드 없음/오류 401, 사용 중지 403, 월 한도 초과 429. 성공·실패 결과를 `pamus_usage_logs`에 기록(로깅 실패는 응답에 영향 없음). 기존 Gemini 자동 재시도·폴백 4종·8장 제한·BYOK는 그대로.
+  - `/api/admin` — 헤더 `x-admin-password` 또는 `Authorization: Bearer <ADMIN_PASSWORD>` (timingSafeEqual). `GET` 현황·집계·최근 로그 50건, `POST` 코드 발급, `PATCH` 중지/재개·이름·메모·월 한도 수정, `DELETE?code=...` 삭제.
+- **관리자 페이지**: `/admin` → `admin.html` (비밀번호 로그인, KPI 카드, 새 학원 코드 발급, 학원별 현황·전용 링크 복사·사용 중지/재개·수정, 최근 분석 로그, 모바일 대응)
+- **필요한 Vercel 환경변수**: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(Supabase secret key), `ADMIN_PASSWORD`(관리자 비밀번호). 셋 다 서버에서만 쓰이며 브라우저에 노출되지 않습니다.
+
 ## 로컬에서 실행
 
 `index.html`을 브라우저로 바로 열어도 되고, 아래 명령으로 로컬 정적 서버를 띄울 수도 있습니다.
@@ -110,7 +126,8 @@ npm test
 - Vercel에 저장소를 Import → Framework Preset `Other` → Build Command 비움 → Output Directory 기본값이면 `index.html`과 `api/analyze.js`가 함께 배포됩니다.
 - GitHub `main`에 푸시하면 Vercel 자동 배포가 이어집니다.
 - 서버 공용 키를 쓰려면 Vercel 프로젝트 **Settings → Environment Variables**에 `GEMINI_API_KEY`를 추가하세요. (없으면 각 사용자가 앱의 `API 키 설정`에서 본인 키를 1회 입력해 사용합니다.)
-- `vercel.json`에서 `api/analyze.js`의 `maxDuration`을 60초로 설정했습니다.
+- `vercel.json`에서 `api/analyze.js`의 `maxDuration`을 60초로 설정했습니다. `/admin`, `/admin/`은 `admin.html`로 rewrite 됩니다.
+- 학원 초대 코드·사용량 DB·관리자 페이지를 쓰려면 Vercel 환경변수 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`를 등록하고 Supabase에 `sql/schema.sql`을 적용하세요.
 - 정적 호스팅(GitHub Pages, Netlify, Cloudflare Pages 등)에 올리면 화면과 저장·PDF/PNG 기능은 그대로 동작하지만, `/api/analyze` 서버리스 함수가 없어 AI 자동 분석은 동작하지 않습니다.
 
 ## 기술 스택
