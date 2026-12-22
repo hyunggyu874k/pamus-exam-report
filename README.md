@@ -61,8 +61,10 @@ pamus-exam-report/
 ├── index.html     # 앱 전체 (HTML + CSS + JS + 인라인 SVG 아이콘 스프라이트)
 ├── api/
 │   └── analyze.js # Vercel Serverless Function — Gemini 시험지 분석 API (POST /api/analyze)
+├── tests/
+│   └── analyze.test.js # analyze.js 단위 테스트 (모델 폴백·재시도·시간 예산, fetch 모킹)
 ├── vercel.json    # /api/analyze 함수 maxDuration 설정
-├── package.json   # 로컬 미리보기 스크립트
+├── package.json   # 로컬 미리보기·테스트 스크립트
 └── README.md
 ```
 
@@ -77,7 +79,10 @@ pamus-exam-report/
   - 요청 예: `{ "images": ["data:image/jpeg;base64,...", ...], "apiKey": "AIza..." }` (사진 최대 8장, `apiKey`는 선택)
   - `GET /api/analyze`는 함수 상태 확인용 JSON(`ok`, `model`, `hasServerKey` 등)을 반환합니다.
 - **API 키 우선순위**: Vercel 환경변수 `GEMINI_API_KEY` → 요청 본문의 `apiKey`(앱에서 입력한 BYOK 키). 둘 다 없으면 `400` `{"ok":false,"code":"NO_API_KEY","error":"API 키를 설정해 주세요."}`를 반환합니다.
-- **모델**: 기본 `gemini-3.5-flash-lite` (환경변수 `GEMINI_MODEL`로 변경 가능 · Gemini 2.5 계열은 `thinkingBudget: 0` 자동 적용)
+- **모델·자동 폴백**: 기본 `gemini-3.5-flash-lite` (환경변수 `GEMINI_MODEL`로 변경 가능) → Gemini가 일시적 과부하(503 high demand 등)·한도 초과(429 RESOURCE_EXHAUSTED)·모델 미제공(404)을 반환하면 약 0.9초 백오프 후 검증된 예비 모델로 자동 전환합니다: `gemini-3.1-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.1-flash-lite-preview` (환경변수 `GEMINI_FALLBACK_MODELS`로 교체 가능). 전체 시도는 Vercel `maxDuration` 60초 안에 끝나도록 총 55초 예산·시도별 타임아웃(1차 38초, 폴백 28초, 남은 시간 기준 제한)으로 제한하고, 모든 모델이 실패했을 때만 한국어 안내(`503 GEMINI_UNAVAILABLE`)를 반환합니다.
+  - Gemini 2.5 계열만 `thinkingBudget: 0`을 자동 적용하고, 3.x 이상에는 `thinkingConfig`를 보내지 않습니다.
+  - 응답 `meta`: `model`(실제 성공 모델), `requestedModel`, `fallbackUsed`, `attemptedModels`, `attempts`(모델별 상태·소요 시간), `elapsedMs`
+  - `GET /api/analyze`에 `fallbackModels`·`models`(기본 → 폴백 순서)가 표시됩니다.
 - **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`, `examTrend`(출제 경향·난이도), `strengths`(강점 칭찬), `roadmap`(`step`·`detail` 3단계 배열)
 - **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축(8장 합계 원본 약 2.5MB 이하)해 요청 본문(base64 약 3.33MB)이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다. 서버도 base64 합계 4.3MB 초과 요청은 `413 PAYLOAD_TOO_LARGE`로 막습니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
@@ -93,6 +98,12 @@ python3 -m http.server 4173
 ```
 
 그다음 브라우저에서 `http://localhost:4173` 을 엽니다. 정적 서버만으로는 `/api/analyze`가 없어 AI 분석이 동작하지 않으므로, AI까지 로컬에서 시험하려면 Node.js가 설치된 환경에서 `npx vercel dev`를 실행하세요.
+
+`api/analyze.js` 단위 테스트(외부 호출 없음, fetch 모킹)는 아래로 실행합니다.
+
+```bash
+npm test
+```
 
 ## 배포 (Vercel)
 

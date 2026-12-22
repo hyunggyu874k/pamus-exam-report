@@ -5,6 +5,7 @@
   "description": "학원 학부모 발송용 1장 영어 내신 분석 리포트 웹앱",
   "scripts": {
     "dev": "npx --yes serve . -l 4173",
-    "start": "npx --yes serve . -l 4173"
+    "start": "npx --yes serve . -l 4173",
+    "test": "node --test tests/analyze.test.js"
   }
 }

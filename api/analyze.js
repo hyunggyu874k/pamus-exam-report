@@ -9,14 +9,57 @@
  * 둘 다 없으면 400 NO_API_KEY 안내 JSON을 반환합니다.
  */
 
-const MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
-// Gemini 2.5 계열만 thinkingBudget: 0(사고 토큰 끄기)을 허용합니다. 3.x 이상에 보내면 400 INVALID_ARGUMENT가 납니다.
-const SUPPORTS_THINKING_BUDGET_ZERO = /^gemini-2\.5/i.test(MODEL);
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGES = 8;
 // Vercel Functions 요청 본문 한도는 4.5MB입니다. JSON·여유분을 남기고 base64 문자 수를 제한합니다.
 const MAX_TOTAL_BASE64_CHARS = 4_300_000;
-const GEMINI_TIMEOUT_MS = 55_000;
+
+// 예비 모델 폴백 체인 (2026-12-22 Google AI Studio ListModels + 이미지+JSON generateContent 실호출로 검증)
+//   사용 가능 확인: gemini-3.1-flash-lite, gemini-flash-lite-latest, gemini-3.1-flash-lite-preview (gemini-3-flash-preview는 응답이 매우 느려 제외)
+//   사용 불가 확인: gemini-2.5-flash-lite / gemini-2.5-flash (404: 신규 사용자 제공 종료)
+//   예비 모델은 환경변수 GEMINI_FALLBACK_MODELS(쉼표 구분)로 교체할 수 있습니다.
+const VERIFIED_FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite-preview'];
+// Vercel maxDuration 60초. 응답 여유분을 남기고 전체 시도·대기를 55초 안에 끝냅니다.
+const TOTAL_BUDGET_MS = 55_000;
+const FIRST_ATTEMPT_TIMEOUT_MS = 38_000; // 7~8장 분석 정상 소요(15~40초)를 감안한 1차 시도 한도
+const FALLBACK_ATTEMPT_TIMEOUT_MS = 28_000;
+const MIN_ATTEMPT_TIMEOUT_MS = 6_000; // 남은 시간이 이보다 짧으면 새 모델을 시도하지 않습니다.
+const RESPONSE_RESERVE_MS = 1_500;
+const RETRY_BACKOFF_MS = 900; // 실패 후 0.8~1.2초 범위의 짧은 백오프
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const RETRYABLE_MESSAGE_RE = /high demand|overloaded|UNAVAILABLE|RESOURCE_EXHAUSTED|try again later|temporarily/i;
+const MODEL_PARAM_HINT_RE = /thinkingConfig|thinkingBudget|mediaResolution|responseMimeType|responseSchema|propertyOrdering/i;
+const INVALID_KEY_RE = /API_KEY_INVALID|API key not valid|API key expired|PERMISSION_DENIED|Generative Language API/i;
+
+function positiveNumber(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+function getConfig(env = process.env) {
+  const primary = String(env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+  const fallbackList = (env.GEMINI_FALLBACK_MODELS ? String(env.GEMINI_FALLBACK_MODELS).split(',') : VERIFIED_FALLBACK_MODELS)
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const fallbacks = fallbackList.filter((m, i, arr) => m !== primary && arr.indexOf(m) === i);
+  const chain = [primary, ...fallbacks].filter((m, i, arr) => arr.indexOf(m) === i);
+  return {
+    primary,
+    fallbacks,
+    chain,
+    totalBudgetMs: positiveNumber(env.GEMINI_TOTAL_BUDGET_MS, TOTAL_BUDGET_MS),
+    firstTimeoutMs: positiveNumber(env.GEMINI_FIRST_TIMEOUT_MS, FIRST_ATTEMPT_TIMEOUT_MS),
+    fallbackTimeoutMs: positiveNumber(env.GEMINI_FALLBACK_TIMEOUT_MS, FALLBACK_ATTEMPT_TIMEOUT_MS),
+    minAttemptMs: positiveNumber(env.GEMINI_MIN_ATTEMPT_MS, MIN_ATTEMPT_TIMEOUT_MS),
+    backoffMs: positiveNumber(env.GEMINI_RETRY_BACKOFF_MS, RETRY_BACKOFF_MS)
+  };
+}
+
+// Gemini 2.5 계열만 thinkingBudget: 0(사고 토큰 끄기)을 허용합니다. 3.x 이상에 보내면 400 INVALID_ARGUMENT가 납니다.
+function supportsThinkingBudgetZero(model) {
+  return /^gemini-2\.5/i.test(String(model || ''));
+}
 
 const GRADES = ['초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
 const AREA_KEYS = ['vocab', 'grammar', 'reading', 'writing'];
@@ -342,17 +385,115 @@ function extractResponseText(apiResponse) {
     .trim();
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// 모델별 파라미터 차이를 안전하게 처리합니다. (2.5 계열만 thinkingBudget: 0 허용, 3.x 이상은 thinkingConfig 생략)
+function buildGeminiBody(model, parts) {
+  return {
+    contents: [{ role: 'user', parts }],
+    generationConfig: {
+      temperature: 0.15,
+      topP: 0.9,
+      maxOutputTokens: 8192,
+      responseMimeType: 'application/json',
+      responseSchema: REPORT_SCHEMA,
+      mediaResolution: 'MEDIA_RESOLUTION_HIGH',
+      // Gemini 2.5 계열은 내부 사고 토큰을 끄고 구조화된 JSON 추출에 집중해 응답을 빠르게 합니다.
+      // Gemini 3.x 이상은 thinkingBudget: 0을 거부하므로 thinkingConfig를 보내지 않습니다.
+      ...(supportsThinkingBudgetZero(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+    }
+  };
+}
+
+// 실패를 재시도 가능(과부하·한도·모델 미제공·일시 오류)과 즉시 종료(키 오류 등)로 분류합니다.
+function classifyFailure(status, detail) {
+  const text = detail || '';
+  if (INVALID_KEY_RE.test(text) || status === 401 || status === 403) return { retryable: false, kind: 'auth' };
+  if (status === 404) return { retryable: true, kind: 'model_unavailable' };
+  if (RETRYABLE_STATUS.has(status)) return { retryable: true, kind: status === 429 ? 'quota' : 'demand' };
+  if (status === 400 && MODEL_PARAM_HINT_RE.test(text)) return { retryable: true, kind: 'model_param' };
+  if (RETRYABLE_MESSAGE_RE.test(text)) return { retryable: true, kind: 'demand' };
+  return { retryable: false, kind: 'upstream' };
+}
+
+// 모델 1개에 대한 단일 시도. 시도별 타임아웃을 넘기면 AbortController로 끊고 다음 모델로 넘어갑니다.
+async function callGeminiModel({ model, parts, apiKey, timeoutMs }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.max(1, timeoutMs));
+  const startedAt = Date.now();
+
+  try {
+    const upstream = await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify(buildGeminiBody(model, parts)),
+      signal: controller.signal
+    });
+
+    if (!upstream.ok) {
+      const rawError = await upstream.text().catch(() => '');
+      let detail = '';
+      try {
+        const parsedErr = JSON.parse(rawError);
+        detail = safeMessage(parsedErr && parsedErr.error && parsedErr.error.message, 500);
+      } catch (e) {
+        detail = safeMessage(rawError, 500);
+      }
+      const cleanDetail = apiKey ? detail.split(apiKey).join('[key]') : detail;
+      const { retryable, kind } = classifyFailure(upstream.status, cleanDetail);
+      return { ok: false, model, status: upstream.status, detail: cleanDetail, kind, retryable, elapsedMs: Date.now() - startedAt };
+    }
+
+    const geminiData = await upstream.json().catch(() => null);
+    const elapsedMs = Date.now() - startedAt;
+    const text = extractResponseText(geminiData);
+    const candidate = geminiData && Array.isArray(geminiData.candidates) ? geminiData.candidates[0] : null;
+    const finishReason = candidate ? candidate.finishReason || '' : '';
+    const blockReason = geminiData && geminiData.promptFeedback ? geminiData.promptFeedback.blockReason || '' : '';
+
+    if (!text) {
+      return { ok: false, model, status: 502, detail: '', elapsedMs, kind: 'empty', retryable: false, finishReason, blockReason };
+    }
+
+    let parsed;
+    try {
+      const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      parsed = JSON.parse(cleaned);
+    } catch (parseErr) {
+      return { ok: false, model, status: 502, detail: safeMessage(text, 300), elapsedMs, kind: 'invalid_json', retryable: false };
+    }
+
+    return { ok: true, model, status: 200, elapsedMs, parsed };
+  } catch (fetchErr) {
+    const elapsedMs = Date.now() - startedAt;
+    if (fetchErr && fetchErr.name === 'AbortError') {
+      return { ok: false, model, status: 504, detail: '', kind: 'timeout', retryable: true, elapsedMs };
+    }
+    return { ok: false, model, status: 502, detail: safeMessage(fetchErr && fetchErr.message, 300), elapsedMs, kind: 'network', retryable: true };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 module.exports = async function handler(req, res) {
   // 상태 확인용 GET (브라우저에서 주소를 열어도 404 대신 함수가 살아 있음을 확인할 수 있습니다.)
   if (req.method === 'GET') {
+    const cfg = getConfig();
     return sendJson(res, 200, {
       ok: true,
       service: 'pamus-exam-report-analyze',
       method: 'POST',
-      model: MODEL,
+      model: cfg.primary,
+      fallbackModels: cfg.fallbacks,
+      models: cfg.chain,
       maxImages: MAX_IMAGES,
       hasServerKey: Boolean((process.env.GEMINI_API_KEY || '').trim()),
-      message: 'POST 요청으로 { images: [...] } 를 보내면 시험지 사진을 분석합니다.'
+      message: 'POST 요청으로 { images: [...] } 를 보내면 시험지 사진을 분석합니다. 기본 모델이 붐비면 예비 모델로 자동 재시도합니다.'
     });
   }
   if (req.method === 'OPTIONS') {
@@ -388,139 +529,163 @@ module.exports = async function handler(req, res) {
 
     const images = normalizeImages(payload);
 
+    const cfg = getConfig();
     const startedAt = Date.now();
+    const deadline = startedAt + cfg.totalBudgetMs;
     const parts = [{ text: PROMPT }].concat(
       images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } }))
     );
 
-    const body = {
-      contents: [{ role: 'user', parts }],
-      generationConfig: {
-        temperature: 0.15,
-        topP: 0.9,
-        maxOutputTokens: 8192,
-        responseMimeType: 'application/json',
-        responseSchema: REPORT_SCHEMA,
-        mediaResolution: 'MEDIA_RESOLUTION_HIGH',
-        // Gemini 2.5 계열은 내부 사고 토큰을 끄고 구조화된 JSON 추출에 집중해 응답을 빠르게 합니다.
-        // Gemini 3.x 이상은 thinkingBudget: 0을 거부하므로 thinkingConfig를 보내지 않습니다.
-        ...(SUPPORTS_THINKING_BUDGET_ZERO ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+    const attempts = [];
+    let lastFailure = null;
+
+    // 1차 기본 모델 → 실패 시 짧은 백오프 후 검증된 예비 모델로 순서대로 전환합니다.
+    for (let i = 0; i < cfg.chain.length; i++) {
+      const model = cfg.chain[i];
+
+      if (i > 0) {
+        // 백오프 뒤에도 최소 시도 시간만큼 남지 않으면 무리하게 새 모델을 부르지 않고 멈춥니다.
+        const remainingAfterBackoff = deadline - Date.now() - cfg.backoffMs - RESPONSE_RESERVE_MS;
+        if (remainingAfterBackoff < cfg.minAttemptMs) break;
+        await sleep(cfg.backoffMs);
       }
+
+      const remaining = deadline - Date.now() - RESPONSE_RESERVE_MS;
+      if (remaining < cfg.minAttemptMs) break;
+
+      const cap = i === 0 ? cfg.firstTimeoutMs : cfg.fallbackTimeoutMs;
+      const timeoutMs = Math.min(cap, remaining);
+
+      const attempt = await callGeminiModel({ model, parts, apiKey, timeoutMs });
+      attempts.push({
+        model,
+        ok: attempt.ok,
+        status: attempt.status,
+        elapsedMs: attempt.elapsedMs,
+        ...(attempt.ok ? {} : { kind: attempt.kind, retryable: attempt.retryable })
+      });
+
+      if (attempt.ok) {
+        const report = normalizeReport(attempt.parsed);
+        return sendJson(res, 200, {
+          ok: true,
+          report,
+          meta: {
+            model,
+            requestedModel: cfg.primary,
+            fallbackUsed: i > 0,
+            attemptedModels: attempts.map((a) => a.model),
+            attempts,
+            imageCount: images.length,
+            keySource: serverKey ? 'server' : 'client',
+            elapsedMs: Date.now() - startedAt
+          }
+        });
+      }
+
+      lastFailure = attempt;
+      console.error(`[analyze] attempt ${i + 1}/${cfg.chain.length} failed: ${model} status=${attempt.status} kind=${attempt.kind} retryable=${attempt.retryable} detail=${attempt.detail || '-'}`);
+
+      // API 키 오류·잘못된 요청처럼 다른 모델로 다시 시도해도 결과가 같은 오류는 즉시 종료합니다.
+      if (!attempt.retryable) break;
+    }
+
+    const failureMeta = {
+      requestedModel: cfg.primary,
+      fallbackUsed: attempts.length > 1,
+      attemptedModels: attempts.map((a) => a.model),
+      attempts,
+      imageCount: images.length,
+      keySource: serverKey ? 'server' : 'client',
+      elapsedMs: Date.now() - startedAt,
+      ...(lastFailure && lastFailure.detail ? { lastError: safeMessage(lastFailure.detail, 200) } : {})
     };
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
-
-    let upstream;
-    try {
-      upstream = await fetch(`${API_BASE}/${encodeURIComponent(MODEL)}:generateContent`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-    } catch (fetchErr) {
-      clearTimeout(timer);
-      if (fetchErr && fetchErr.name === 'AbortError') {
-        return sendJson(res, 504, {
-          ok: false,
-          code: 'GEMINI_TIMEOUT',
-          error: 'AI 분석 시간이 초과되었습니다.',
-          message: '사진 수를 줄이거나 잠시 후 다시 시도해 주세요.'
-        });
-      }
-      console.error('[analyze] fetch failed:', safeMessage(fetchErr && fetchErr.message, 300));
-      return sendJson(res, 502, {
+    // 시간 예산 안에서 시도 자체를 못 한 경우
+    if (!lastFailure) {
+      return sendJson(res, 504, {
         ok: false,
-        code: 'UPSTREAM_UNREACHABLE',
-        error: 'AI 분석 서버에 연결하지 못했습니다.',
-        message: '네트워크 상태를 확인한 뒤 잠시 후 다시 시도해 주세요.'
-      });
-    }
-    clearTimeout(timer);
-
-    if (!upstream.ok) {
-      const rawError = await upstream.text().catch(() => '');
-      let detail = '';
-      try {
-        const parsedErr = JSON.parse(rawError);
-        detail = safeMessage(parsedErr && parsedErr.error && parsedErr.error.message, 500);
-      } catch (e) {
-        detail = safeMessage(rawError, 500);
-      }
-      const cleanDetail = apiKey ? detail.split(apiKey).join('[key]') : detail;
-      console.error('[analyze] Gemini error:', upstream.status, cleanDetail);
-
-      if (/API_KEY_INVALID|API key not valid|API key expired|PERMISSION_DENIED|Generative Language API/i.test(cleanDetail)) {
-        return sendJson(res, 401, {
-          ok: false,
-          code: 'INVALID_API_KEY',
-          error: 'Gemini API 키가 올바르지 않거나 사용 권한이 없습니다.',
-          message: 'API 키를 다시 확인해 주세요. Google AI Studio에서 발급한 키인지 확인하면 좋습니다.' + (cleanDetail ? ` (${cleanDetail})` : '')
-        });
-      }
-      if (upstream.status === 429) {
-        return sendJson(res, 429, {
-          ok: false,
-          code: 'GEMINI_QUOTA',
-          error: 'Gemini API 무료 사용량을 초과했거나 요청이 많습니다.',
-          message: '잠시 후 다시 시도해 주세요. 계속되면 Google AI Studio에서 사용량을 확인해 주세요.' + (cleanDetail ? ` (${cleanDetail})` : '')
-        });
-      }
-      return sendJson(res, 502, {
-        ok: false,
-        code: 'GEMINI_ERROR',
-        error: 'Gemini API 호출에 실패했습니다.',
-        message: '잠시 후 다시 시도해 주세요.' + (cleanDetail ? ` (${cleanDetail})` : '')
+        code: 'GEMINI_TIMEOUT',
+        error: 'AI 분석 시간이 초과되었습니다.',
+        message: 'AI 분석 시간이 초과되었습니다. 사진 수를 줄이거나 잠시 후 다시 시도해 주세요.',
+        meta: failureMeta
       });
     }
 
-    const geminiData = await upstream.json().catch(() => null);
-    const text = extractResponseText(geminiData);
-
-    if (!text) {
-      const finishReason = geminiData && geminiData.candidates && geminiData.candidates[0]
-        ? geminiData.candidates[0].finishReason
-        : '';
-      const blockReason = geminiData && geminiData.promptFeedback ? geminiData.promptFeedback.blockReason : '';
-      console.error('[analyze] empty response:', finishReason || '', blockReason || '');
+    // 즉시 종료 계열(키 오류·빈 응답·JSON 오류·잘못된 요청)은 기존 안내를 유지합니다.
+    if (lastFailure.kind === 'auth') {
+      return sendJson(res, 401, {
+        ok: false,
+        code: 'INVALID_API_KEY',
+        error: 'Gemini API 키가 올바르지 않거나 사용 권한이 없습니다.',
+        message: 'API 키를 다시 확인해 주세요. Google AI Studio에서 발급한 키인지 확인하면 좋습니다.' + (lastFailure.detail ? ` (${lastFailure.detail})` : ''),
+        meta: failureMeta
+      });
+    }
+    if (lastFailure.kind === 'empty') {
       return sendJson(res, 502, {
         ok: false,
         code: 'EMPTY_RESPONSE',
         error: 'AI가 분석 결과를 만들지 못했습니다.',
-        message: finishReason === 'MAX_TOKENS'
+        message: lastFailure.finishReason === 'MAX_TOKENS'
           ? '사진 수를 줄여서 다시 시도해 주세요.'
-          : '시험지 사진이 선명한지 확인한 뒤 다시 시도해 주세요.'
+          : '시험지 사진이 선명한지 확인한 뒤 다시 시도해 주세요.',
+        meta: failureMeta
       });
     }
-
-    let parsed;
-    try {
-      const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-      parsed = JSON.parse(cleaned);
-    } catch (parseErr) {
-      console.error('[analyze] JSON parse failed:', safeMessage(text, 300));
+    if (lastFailure.kind === 'invalid_json') {
       return sendJson(res, 502, {
         ok: false,
         code: 'INVALID_JSON_RESPONSE',
         error: 'AI 응답을 JSON으로 해석하지 못했습니다.',
-        message: '잠시 후 다시 시도해 주세요.'
+        message: '잠시 후 다시 시도해 주세요.',
+        meta: failureMeta
+      });
+    }
+    if (!lastFailure.retryable) {
+      return sendJson(res, 502, {
+        ok: false,
+        code: 'GEMINI_ERROR',
+        error: 'Gemini API 호출에 실패했습니다.',
+        message: '잠시 후 다시 시도해 주세요.' + (lastFailure.detail ? ` (${lastFailure.detail})` : ''),
+        meta: failureMeta
       });
     }
 
-    const report = normalizeReport(parsed);
-    return sendJson(res, 200, {
-      ok: true,
-      report,
-      meta: {
-        model: MODEL,
-        imageCount: images.length,
-        keySource: serverKey ? 'server' : 'client',
-        elapsedMs: Date.now() - startedAt
-      }
+    // 모든 모델이 과부하·한도·모델 미제공·시간 초과 같은 일시 오류로 실패한 경우 → 깔끔한 한국어 안내
+    if (lastFailure.kind === 'quota') {
+      return sendJson(res, 429, {
+        ok: false,
+        code: 'GEMINI_QUOTA',
+        error: 'Gemini API 무료 사용량을 초과했거나 요청이 많습니다.',
+        message: '여러 Gemini 모델로 자동 재시도했지만 모두 사용량 초과·과부하 상태였습니다. 1~2분 뒤 다시 시도해 주세요. 계속되면 Google AI Studio에서 사용량을 확인해 주세요.',
+        meta: failureMeta
+      });
+    }
+    if (lastFailure.kind === 'timeout') {
+      return sendJson(res, 504, {
+        ok: false,
+        code: 'GEMINI_TIMEOUT',
+        error: 'AI 분석 시간이 초과되었습니다.',
+        message: '여러 Gemini 모델로 시도했지만 시간 안에 분석을 마치지 못했습니다. 사진 수를 줄이거나 잠시 후 다시 시도해 주세요.',
+        meta: failureMeta
+      });
+    }
+    if (lastFailure.kind === 'network') {
+      return sendJson(res, 502, {
+        ok: false,
+        code: 'UPSTREAM_UNREACHABLE',
+        error: 'AI 분석 서버에 연결하지 못했습니다.',
+        message: 'AI 분석 서버에 연결하지 못했습니다. 네트워크 상태를 확인한 뒤 잠시 후 다시 시도해 주세요.',
+        meta: failureMeta
+      });
+    }
+    return sendJson(res, 503, {
+      ok: false,
+      code: 'GEMINI_UNAVAILABLE',
+      error: 'AI 모델이 일시적으로 응답하지 않습니다.',
+      message: '지금 Gemini AI 모델이 잠시 붐비고 있어 분석을 끝내지 못했어요. 여러 모델로 자동으로 다시 시도했지만 모두 응답하지 않았습니다. 1~2분 뒤 다시 눌러 주세요.',
+      meta: failureMeta
     });
   } catch (err) {
     if (err && err.statusCode) {
