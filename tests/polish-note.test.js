@@ -234,6 +234,8 @@ test('buildPrompt: 메모·말투 방향·이름 조사·AI 티 금지 규칙이
   assert.match(p, /확인했습니다/);
   assert.match(p, /이모지/);
   assert.match(p, /지어내지 않습니다/);
+  assert.match(p, /어머님/);
+  assert.match(p, /호칭이나 인사말로 시작하지 않고/);
 
   const cheer = handler.buildPrompt({ memo: MEMO, tone: 'encourage', studentName: '김지수' });
   assert.match(cheer, /아쉬움·응원형/);
