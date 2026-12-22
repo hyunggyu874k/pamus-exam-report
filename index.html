@@ -1734,6 +1734,77 @@
   .paper.compact[data-design="magazine"] .roadmap-section,
   .paper.compact[data-design="magazine"] .paper-footer { margin-left: 22px; margin-right: 22px; }
 
+  /* 상세형 리포트: 모바일 화면 미리보기(≤640px) 전용 1열 보정
+     A4 PNG 캔버스(1240×1754)와 @media print의 2열 성적표 레이아웃은 그대로 두고,
+     화면 미리보기에서만 2열 그리드를 1열로 접어 가로 잘림·넘침을 0px로 만든다. */
+  @media screen and (max-width: 640px) {
+    #reportPaper { min-width: 0; }
+    #reportPaper.compact:not([data-design="magazine"]) { padding: 18px 16px 16px; }
+    #reportPaper .paper-header { flex-wrap: wrap; gap: 6px 12px; }
+    #reportPaper .paper-header > div:first-child { min-width: 0; }
+    #reportPaper .paper-title { overflow-wrap: anywhere; }
+    #reportPaper .student-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #reportPaper .student-strip > div { min-width: 0; }
+    #reportPaper .s-cell-val { overflow-wrap: anywhere; }
+    #reportPaper[data-design="classic"] .student-strip > div { border-left: 1px solid #E2E8F0; }
+    #reportPaper[data-design="classic"] .student-strip > div:nth-child(odd) { border-left: 0; }
+    #reportPaper[data-design="classic"] .student-strip > div:nth-child(n+3) { border-top: 1px solid #E2E8F0; }
+
+    /* 점수 + 영역별 정답률 2열 → 1열 (클래식·매거진의 고정 175px 열 포함) */
+    #reportPaper .paper-score-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    #reportPaper .score-box,
+    #reportPaper .area-box { min-width: 0; }
+
+    /* 영역별 정답률 각 행: 좁은 폭에서도 값이 카드 밖으로 나가지 않게 */
+    #reportPaper .p-bar-row {
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 6px;
+      min-width: 0;
+    }
+    #reportPaper .p-bar-row > * { min-width: 0; }
+    #reportPaper .p-bar-row > div:first-child { white-space: nowrap; }
+    #reportPaper .p-bar-track { min-width: 0; }
+    #reportPaper .p-bar-val { white-space: nowrap; font-size: 11px; }
+
+    /* 섹션 헤더(제목 + 우측 서브 텍스트): 좁으면 줄바꿈해서 겹침 방지 */
+    #reportPaper .p-sec-title { flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+    #reportPaper .p-sec-title > * { min-width: 0; }
+    #reportPaper .p-sec-title > span:last-child:not(:first-child) { margin-left: auto; text-align: right; }
+
+    /* 카드 그리드 1열 */
+    #reportPaper .paper-insight-grid,
+    #reportPaper .roadmap-grid,
+    #reportPaper .coaching-grid { grid-template-columns: minmax(0, 1fr); }
+    #reportPaper .insight-card,
+    #reportPaper .roadmap-step,
+    #reportPaper .coach-card { min-width: 0; }
+    #reportPaper .insight-body,
+    #reportPaper .rs-detail,
+    #reportPaper .coach-body { overflow-wrap: anywhere; }
+
+    /* 클래식: 1열로 접힌 카드의 -1px 겹침 보정 제거 */
+    #reportPaper[data-design="classic"] .paper-insight-grid,
+    #reportPaper[data-design="classic"] .roadmap-grid { gap: 8px; }
+    #reportPaper[data-design="classic"] .paper-insight-grid:not(.single) .insight-card.strengths,
+    #reportPaper[data-design="classic"] .roadmap-step + .roadmap-step { margin-left: 0; }
+
+    /* 매거진: 좌우 28px 여백을 모바일용으로 줄여 본문 폭 확보 */
+    #reportPaper[data-design="magazine"] .paper-header { padding: 20px 16px 18px; }
+    #reportPaper.compact[data-design="magazine"] .paper-header { padding: 16px 16px 14px; }
+    #reportPaper[data-design="magazine"] .student-strip,
+    #reportPaper[data-design="magazine"] .paper-score-row,
+    #reportPaper[data-design="magazine"] .paper-insight-grid,
+    #reportPaper[data-design="magazine"] .coaching-grid,
+    #reportPaper[data-design="magazine"] .paper-section,
+    #reportPaper[data-design="magazine"] .roadmap-section,
+    #reportPaper[data-design="magazine"] .paper-footer { margin-left: 14px; margin-right: 14px; }
+
+    /* 오답 표·푸터 */
+    #reportPaper .wrong-table th,
+    #reportPaper .wrong-table td { overflow-wrap: anywhere; }
+    #reportPaper .paper-footer { flex-wrap: wrap; gap: 4px 10px; }
+  }
+
   /* Print: 현재 선택한 리포트 타입(요약형 / 상세형)만 A4로 출력 */
   @media print {
     @page { size: A4 portrait; margin: 10mm; }
