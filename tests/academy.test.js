@@ -284,7 +284,8 @@ test('POST /api/analyze: pamus-gileum 코드로 AI 분석 200 성공 + 사용량
   const { res, json } = await invoke(analyzeHandler, { method: 'POST', body: { images: [IMG], academyCode: 'pamus-gileum' } });
   assert.equal(res.statusCode, 200);
   assert.equal(json.ok, true);
-  assert.equal(json.report.name, '김서준');
+  assert.equal(json.report.name, '');
+  assert.equal(json.report.school, '');
   assert.deepEqual(json.meta.academy, { code: 'pamus-gileum', name: '파머스영어 길음캠퍼스' });
 
   assert.equal(db.logs.length, 1);
@@ -326,7 +327,8 @@ test('로깅(DB insert)이 실패해도 분석 응답은 정상 200', async () =
   forceLogFailure = false;
   assert.equal(res.statusCode, 200);
   assert.equal(json.ok, true);
-  assert.equal(json.report.name, '김서준');
+  assert.equal(json.report.name, '');
+  assert.equal(json.report.school, '');
   assert.equal(db.logs.length, 0);
 });
 

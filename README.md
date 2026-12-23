@@ -12,6 +12,10 @@
 - **API 키 간편 설정 (BYOK)** — 무료 Gemini API 키를 앱 안에서 한 번 입력하면 이 브라우저(`localStorage`)에만 저장. 다른 학원 원장님도 각자 본인 키로 바로 사용 가능
 - **학생 · 시험 기본 정보** — 이름, 학교, 학년, 시험 시기, 획득 점수/만점, 직전 대비 점수 변화
 - **영역별 성취도** — 어휘 · 어법 · 독해 · 서술형의 맞은 수/전체 문항과 정답률 막대
+- **⌨️ 버튼형 오답 선택 (원탭)** — 2단계 `핵심 오답노트` 카드 맨 위의 빠른 오답 그리드에서 객관식 `1~30번`(+`＋ 31~35번 더 보기`), 서술형 `서술형 1~6` 버튼을 탭하면 `state.wrongs`에 해당 문항이 자동 추가/제거되고 미리보기·리포트에 즉시 반영됩니다. 선택된 버튼은 Speak 코랄 레드로 표시되며, AI 분석 결과나 기존 오답 카드의 `문항` 입력을 직접 고쳐도 버튼 선택 상태가 실시간으로 맞춰집니다. 영역·원인·해설은 아래 오답 카드에서 그대로 편집합니다.
+- **🔍 인식 오류 리포트 (선택)** — AI가 시험지를 잘못 읽었을 때(채점 기호 혼동 · 붉은펜 흐림/번짐 · 기울기/그림자 · 손글씨 오독 · 문항 번호 밀림 · 서술형 부분점수 · 페이지 누락/중복 · 기타 표기) 복수 선택 칩과 100자 이내 메모(개인정보 금지)로 익명 제보합니다. AI 원본 스냅샷(`aiBaseline`) 대비 교사 수정 차이(점수 차이·오답 번호 증감)만 함께 보내며, 학생 이름·학교·전화번호·시험지 사진·base64는 절대 포함하지 않습니다. 반복되는 유형·메모는 다음 AI 분석 프롬프트의 `[반복 인식 오류 주의사항]`(최대 6개 규칙)에 자동 반영됩니다.
+- **🛡️ 업로드 사진 상단 이름 가리기 (기본 ON 12%)** — 사진을 AI로 보내기 직전(Canvas 리사이즈·JPEG 인코딩 단계)에 사진 맨 위 12%(프리셋 끄기/12%/18%, 슬라이더 0~25%)를 불투명 다크 박스로 덮어 이름·학교·반·번호 영역이 AI 서버로 넘어가지 않게 합니다. 썸네일에도 가림막 영역(`이름 가림`)을 표시하고, 업로드 카드 하단에 `🔒 시험지 사진 원본은 서버·DB에 저장되지 않으며, AI 분석 직후 바로 폐기됩니다.` 안내를 표시합니다.
+- **🔐 AI 가명화** — AI 시스템 프롬프트·스키마는 학생 이름·학교를 추출하지 않으며, 서버(`/api/analyze`)가 응답의 `name`·`school`을 항상 빈 문자열로 강제 마스킹합니다. AI 분석을 다시 실행해도 선생님이 브라우저에 입력해 둔 `state.name`·`state.school`은 덮어쓰지 않고 보존되어, 미리보기·PNG·PDF·카톡 공유 때만 브라우저 로컬에서 실제 이름이 표기됩니다. `담당 선생님 한마디` 다듬기(`/api/polish-note`)도 실제 이름 대신 가명 토큰 `__STUDENT__`만 전송하고(메모 속 이름도 전송 전 토큰으로 치환), 서버가 다듬은 문장의 토큰을 브라우저에서만 받침에 맞는 실제 이름·조사(`김서준이가` / `김지수가`)로 복원합니다.
 - **핵심 오답노트** — 문항, 영역, 오답 원인(개념 부족 · 지문 오독 · 서술형 감점 · 실수 등), 핵심 해설
 - **🏫 시험 출제 경향 & 난이도 · 🌟 강점 칭찬** — 점수 아래 2열 카드로 표시(2~3줄). 비워 두면 해당 카드는 리포트에서 숨겨짐
 - **📅 다음 내신까지 학습 로드맵** — `1단계 · 기초 다지기 → 2단계 · 유형 변형 → 3단계 · 실전 모의`처럼 3단계 체크리스트(단계명 + 내용)로 입력하며, 오답노트 아래에 3열 카드로 표시. 비워 두면 블록이 숨겨짐
@@ -52,6 +56,8 @@
 | `pamus_report_v1_<id>` | 학생별 리포트 본문 |
 | `pamus_current_id_v1` | 마지막으로 열어 둔 리포트 id |
 | `pamus_gemini_key_v1` | 앱에서 입력한 Gemini API 키(이 브라우저에만 저장, 선택 입력) |
+| `pamus_mask_ratio_v1` | 업로드 사진 상단 이름 가림 비율(0~25%, 기본 12) |
+| `pamus_recognition_feedback_local_v1` | 서버 저장소 테이블 미생성·오프라인 시 브라우저에만 임시 보관한 익명 인식 오류 제보(최대 50건) |
 
 브라우저 데이터를 지우면 저장된 리포트와 API 키도 함께 초기화됩니다. 같은 브라우저·같은 주소에서만 유지되며, 리포트 본문은 서버로 전송되지 않습니다. (AI 자동 분석을 실행할 때만 사진과 키가 `/api/analyze`로 전송됩니다.)
 
@@ -60,19 +66,29 @@
 ```
 pamus-exam-report/
 ├── index.html     # 앱 전체 (HTML + CSS + JS + 인라인 SVG 아이콘 스프라이트)
-├── admin.html     # 관리자 페이지 (/admin) — 학원 초대 코드 발급·사용량 현황
+├── admin.html     # 관리자 페이지 (/admin) — 학원 초대 코드 발급·사용량 현황·인식 오류 통계
+├── lib/
+│   ├── privacy.js         # 사진 상단 가림 비율 계산 + 담당 선생님 한마디 가명 토큰(__STUDENT__) 치환·복원
+│   ├── wrong-grid.js      # 버튼형 오답 선택 그리드 양방향 토글 순수 로직
+│   └── feedback-client.js # 인식 오류 리포트: aiBaseline 스냅샷·차이 요약·익명 페이로드·localStorage 폴백
 ├── api/
-│   ├── analyze.js      # Vercel Serverless Function — Gemini 시험지 분석 API (POST /api/analyze)
-│   ├── polish-note.js  # Vercel Serverless Function — '담당 선생님 한마디' 말투 다듬기 API (POST /api/polish-note)
+│   ├── analyze.js      # Vercel Serverless Function — Gemini 시험지 분석 API (POST /api/analyze) · 인식 오류 규칙 자동 주입 · name/school 강제 마스킹
+│   ├── polish-note.js  # Vercel Serverless Function — '담당 선생님 한마디' 말투 다듬기 API (POST /api/polish-note) · __STUDENT__ 가명 처리
+│   ├── recognition-feedback.js # 인식 오류 익명 제보 저장(POST)·관리자 통계(GET) API
+│   ├── _recognition.js # 오류 유형·기본 주의사항·프롬프트 규칙 조립·집계 헬퍼
 │   ├── verify-code.js  # 학원 초대 코드 확인 API (POST /api/verify-code)
 │   ├── admin.js        # 관리자 API (GET/POST/PATCH/DELETE /api/admin)
 │   └── _supabase.js    # Supabase REST 헬퍼 (초대 코드·사용 로그)
 ├── sql/
-│   └── schema.sql      # pamus_academies · pamus_usage_logs 스키마 + RLS + 시드
+│   ├── schema.sql      # pamus_academies · pamus_usage_logs 스키마 + RLS + 시드
+│   └── recognition_feedback.sql # pamus_recognition_feedback 스키마 + RLS (신규 마이그레이션)
 ├── tests/
-│   ├── analyze.test.js      # analyze.js 단위 테스트 (모델 폴백·재시도·시간 예산, fetch 모킹)
-│   ├── polish-note.test.js  # polish-note.js 단위·통합 테스트 (프롬프트·말투·폴백·초대 코드·로그·월 한도 분리)
-│   └── academy.test.js      # 초대 코드·사용량 DB·관리자 API 통합 테스트
+│   ├── analyze.test.js      # analyze.js 단위 테스트 (모델 폴백·재시도·시간 예산, fetch 모킹, 가명화)
+│   ├── polish-note.test.js  # polish-note.js 단위·통합 테스트 (프롬프트·말투·폴백·초대 코드·로그·월 한도 분리, 가명화)
+│   ├── academy.test.js      # 초대 코드·사용량 DB·관리자 API 통합 테스트
+│   ├── wrong-grid.test.js   # 버튼형 오답 토글 양방향 동기화 단위 테스트
+│   ├── privacy.test.js      # 상단 가림 비율·가명 토큰 치환/복원·가명 요청 페이로드 단위 테스트
+│   └── recognition-feedback.test.js # 익명 페이로드·피드백 API·프롬프트 자동 주입·테이블 부재 폴백 테스트
 ├── vercel.json    # Serverless Function maxDuration·/admin rewrite 설정
 ├── package.json   # 로컬 미리보기·테스트 스크립트
 └── README.md
@@ -93,7 +109,8 @@ pamus-exam-report/
   - Gemini 2.5 계열만 `thinkingBudget: 0`을 자동 적용하고, 3.x 이상에는 `thinkingConfig`를 보내지 않습니다.
   - 응답 `meta`: `model`(실제 성공 모델), `requestedModel`, `fallbackUsed`, `attemptedModels`, `attempts`(모델별 상태·소요 시간), `elapsedMs`
   - `GET /api/analyze`에 `fallbackModels`·`models`(기본 → 폴백 순서)가 표시됩니다.
-- **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`, `examTrend`(출제 경향·난이도), `strengths`(강점 칭찬), `roadmap`(`step`·`detail` 3단계 배열), `teacherNote`(담당 선생님 한마디 — 선생님이 앱에서 직접 작성하는 선택 필드라 AI는 항상 빈 문자열 `""`로 반환)
+- **응답 구조**: 앱의 리포트 상태와 1:1 — `name`, `school`, `grade`, `period`, `score`, `maxScore`, `delta`, `areas`(vocab·grammar·reading·writing 각 `correct`/`total`), `wrongs`(`num`·`area`·`reason`·`note`), `improve`, `homeCoach`, `examTrend`(출제 경향·난이도), `strengths`(강점 칭찬), `roadmap`(`step`·`detail` 3단계 배열), `teacherNote`(담당 선생님 한마디 — 선생님이 앱에서 직접 작성하는 선택 필드라 AI는 항상 빈 문자열 `""`로 반환). **개인정보 가명화**: 프롬프트가 학생 이름·학교·전화번호·반·번호 추출을 금지하고, 서버가 `name`·`school`을 항상 빈 문자열로 강제 마스킹합니다(`meta.recognitionRules`에 `source`·`ruleCount`·`topTypes` 포함).
+- **반복 인식 오류 규칙 자동 주입**: 분석 시 `pamus_recognition_feedback`의 최근 제보를 읽어 유형 상위 3개 + 자주 쓰인 표기 메모 상위 2개 + 기본 내장 주의사항으로 `[반복 인식 오류 주의사항]` 섹션(최대 6개 규칙)을 시스템 프롬프트에 넣습니다. 테이블 부재·DB 미설정·조회 실패 시에도 기본 내장 주의사항(빨간 빗금 `/`·`∨`·`×` 오답 기호, `△`·`-1` 부분 감점, 답안지 없는 문제지, 번호 밀림, 흐림·기울기, 서술형 부분점수)만으로 정상 분석합니다.
 - **용량 처리**: 프론트에서 사진을 최대 1400~1800px JPEG로 리사이즈·압축(8장 합계 원본 약 2.5MB 이하)해 요청 본문(base64 약 3.33MB)이 Vercel 4.5MB 한도 안에 들어가도록 맞춥니다. 서버도 base64 합계 4.3MB 초과 요청은 `413 PAYLOAD_TOO_LARGE`로 막습니다.
 - **키 발급**: [Google AI Studio](https://aistudio.google.com/apikey)에서 무료 Gemini API 키를 발급받아 앱의 `API 키 설정`에 입력하거나, Vercel 프로젝트 환경변수에 `GEMINI_API_KEY`를 등록하면 모든 사용자가 키 입력 없이 바로 쓸 수 있습니다.
 
@@ -107,7 +124,8 @@ pamus-exam-report/
   - `tone`: `praise`(칭찬·격려형) | `encourage`(아쉬움·응원형) | `focus`(집중 관리형) — 칩 값 `cheer`/`care` 별칭도 허용
   - `GET /api/polish-note`는 함수 상태 확인용 JSON(`ok`, `model`, `models`, `tones`, `hasServerKey` 등)을 반환합니다.
 - **응답**: `{ ok: true, polished: "...", meta: { model, requestedModel, fallbackUsed, attemptedModels, attempts, tone, keySource, academy, elapsedMs } }`
-- **프롬프트 원칙**: 메모에 적힌 사실만 살려 풀어 쓰고, 메모에 없는 점수·등수·수업 사례 지어내기, 과한 미사여구(`빛나는 미래`, `무한한 가능성`, `열정적으로`), `~했음을 확인했습니다` 같은 보고서 말투, 이모지·불릿을 금지합니다. 학생 이름이 있으면 받침에 맞는 조사(`김서준이가` / `김지수가`)로 1회만 호명합니다.
+- **프롬프트 원칙**: 메모에 적힌 사실만 살려 풀어 쓰고, 메모에 없는 점수·등수·수업 사례 지어내기, 과한 미사여구(`빛나는 미래`, `무한한 가능성`, `열정적으로`), `~했음을 확인했습니다` 같은 보고서 말투, 이모지·불릿을 금지합니다.
+- **가명화(`__STUDENT__`)**: 프론트엔드는 `studentName: "__STUDENT__"` 토큰만 보내고 메모 안의 실제 이름도 전송 전에 토큰으로 치환합니다(`lib/privacy.js`). 서버는 프롬프트에 실제 이름을 절대 넣지 않으며, 클라이언트가 실수로 실명을 보내도 메모 속 이름을 토큰으로 중립화합니다(`meta.privacy.nameNeutralized`). 브라우저가 응답의 `__STUDENT__`(+조사)를 받침에 맞는 실제 이름으로 로컬 복원(`김서준이가` / `김지수가`)합니다.
 - **모델·폴백**: `/api/analyze`와 같은 체인과 규칙(`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.1-flash-lite-preview`, `GEMINI_MODEL`/`GEMINI_FALLBACK_MODELS` 환경변수)을 쓰며, 텍스트 응답만 받아 코드 펜스·머리말·감싼 따옴표를 정리합니다. 전체 예산 25초(`vercel.json` `maxDuration: 30`).
 - **API 키**: `/api/analyze`와 동일 — Vercel `GEMINI_API_KEY` 우선, 없으면 요청 본문 `apiKey`. 응답·오류 메시지에 키를 노출하지 않습니다.
 - **초대 코드·사용 로그**: DB 설정 시 `academyCode` 검증(없음/오류 401, 중지 403 — `/api/analyze`와 동일, `REQUIRE_ACADEMY_CODE=false`로 해제). 확인된 요청은 `pamus_usage_logs`에 `image_count: 0`으로 기록해 시험지 AI 분석(`image_count ≥ 1`)과 구분하며, **월 한도(`monthly_limit`)는 시험지 AI 분석 성공 횟수만 집계**합니다(다듬기는 한도를 소모하지 않음). 로깅 실패는 응답에 영향을 주지 않습니다.
@@ -129,6 +147,20 @@ pamus-exam-report/
   - `/api/admin` — 헤더 `x-admin-password` 또는 `Authorization: Bearer <ADMIN_PASSWORD>` (timingSafeEqual). `GET` 현황·집계·최근 로그 50건, `POST` 코드 발급, `PATCH` 중지/재개·이름·메모·월 한도 수정, `DELETE?code=...` 삭제.
 - **관리자 페이지**: `/admin` → `admin.html` (비밀번호 로그인, KPI 카드, 새 학원 코드 발급, 학원별 현황·전용 링크 복사·사용 중지/재개·수정, 최근 분석 로그, 모바일 대응)
 - **필요한 Vercel 환경변수**: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(Supabase secret key), `ADMIN_PASSWORD`(관리자 비밀번호). 셋 다 서버에서만 쓰이며 브라우저에 노출되지 않습니다.
+
+## 인식 오류 익명 피드백 API (`/api/recognition-feedback`)
+
+AI 사진 인식 오류 유형·표기 메모를 개인정보 없이 누적해 AI 분석 프롬프트를 자동 보정합니다.
+
+- **DB 스키마**: [`sql/recognition_feedback.sql`](sql/recognition_feedback.sql) — `pamus_recognition_feedback` (RLS 활성화 + anon 차단, 서비스 롤 전용). 열: `id`, `academy_code`, `types`(text[]), `memo`(≤100자), `had_baseline`, `score_diff`, `wrong_count_diff`, `wrong_added`(text[]), `wrong_removed`(text[]), `created_at`.
+- **POST `/api/recognition-feedback`**
+  - 요청: `{ types: ['문항 번호 밀림', ...], memo?: '빗금(/)을 정답으로 읽음', diff?: { hadBaseline, scoreDiff, wrongCountDiff, wrongAdded, wrongRemoved }, academyCode: 'pamus-gileum' }`
+  - 초대 코드 검증은 `/api/analyze`와 동일(DB 설정 시 필수, `REQUIRE_ACADEMY_CODE=false`로 해제; 401/403).
+  - 검증: 유형은 8종 화이트리스트만 허용, 메모 100자 이하, 전화번호·이메일·주민번호·긴 숫자열 같은 개인정보 패턴은 `400 PERSONAL_INFO`, 빈 제보는 `400 EMPTY_FEEDBACK`. `diff`의 오답 번호 라벨은 `9번`·`서술형 3` 형식만 저장합니다.
+  - 저장: 화이트리스트 컬럼만 insert → `201 { ok: true, stored: true, id }`.
+  - **안전한 폴백**: `pamus_recognition_feedback` 테이블이 없거나 저장에 실패하면 `202 { ok: true, stored: false, fallback: true, reason: 'TABLE_MISSING' | 'DB_ERROR' | 'DB_NOT_CONFIGURED', message, defaultRules }` 로 응답하며(500 아님), 클라이언트는 `localStorage`(`pamus_recognition_feedback_local_v1`)에 같은 익명 페이로드를 임시 보관합니다.
+- **GET `/api/recognition-feedback`** — 관리자 인증(`x-admin-password` 또는 `Authorization: Bearer <ADMIN_PASSWORD>`). `{ ok: true, available: true, stats: { total, byType: [{ type, count }], memos: [{ memo, count, lastAt }], recentMemos } }`. 테이블 미생성 시 `200 { ok: true, available: false, reason: 'TABLE_MISSING', message }` 로 `/admin`에 안내를 표시합니다.
+- **관리자 페이지 `/admin`**: 하단 `🔍 인식 오류 통계` 카드에 유형별 건수 막대와 자주 틀린 표기 메모(익명)를 표시합니다.
 
 ## 로컬에서 실행
 
@@ -154,7 +186,7 @@ npm test
 - GitHub `main`에 푸시하면 Vercel 자동 배포가 이어집니다.
 - 서버 공용 키를 쓰려면 Vercel 프로젝트 **Settings → Environment Variables**에 `GEMINI_API_KEY`를 추가하세요. (없으면 각 사용자가 앱의 `API 키 설정`에서 본인 키를 1회 입력해 사용합니다.)
 - `vercel.json`에서 `api/analyze.js`의 `maxDuration`을 60초, `api/polish-note.js`를 30초로 설정했습니다. `/admin`, `/admin/`은 `admin.html`로 rewrite 됩니다.
-- 학원 초대 코드·사용량 DB·관리자 페이지를 쓰려면 Vercel 환경변수 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`를 등록하고 Supabase에 `sql/schema.sql`을 적용하세요.
+- 학원 초대 코드·사용량 DB·관리자 페이지를 쓰려면 Vercel 환경변수 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`를 등록하고 Supabase에 `sql/schema.sql`을 적용하세요. 인식 오류 통계까지 쓰려면 `sql/recognition_feedback.sql`도 함께 실행하세요(미실행 시에도 202 폴백과 기본 내장 주의사항으로 앱·AI 분석은 정상 동작).
 - 정적 호스팅(GitHub Pages, Netlify, Cloudflare Pages 등)에 올리면 화면과 저장·PDF/PNG 기능은 그대로 동작하지만, `/api/analyze` 서버리스 함수가 없어 AI 자동 분석은 동작하지 않습니다.
 
 ## 기술 스택

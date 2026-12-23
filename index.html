@@ -429,6 +429,34 @@
   }
   .u-add .glyph { width: 15px; height: 15px; }
   .u-note { margin-top: 9px; font-size: 11.5px; color: var(--ink3); font-weight: 600; }
+
+  /* ===== 업로드 사진 상단 이름 가림막 (브라우저 로컬 마스킹) ===== */
+  .mask-ctrl { margin-top: 10px; padding: 10px 11px; border-radius: 14px; background: var(--fill); border: 1.5px solid var(--line-soft); text-align: left; }
+  .mask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mask-toggle {
+    flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border-radius: 999px;
+    background: #fff; border: 1.5px solid var(--line); color: var(--ink2);
+    font-size: 12px; font-weight: 800; text-align: left; line-height: 1.3;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .mask-toggle.on { background: var(--mint-soft); border-color: #9FE8DA; color: var(--mint-ink); }
+  .mask-value { flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .mask-row { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .mask-presets { display: flex; gap: 6px; }
+  .mask-preset { flex: 1; min-height: 32px; padding: 0 6px; border-radius: 10px; background: #fff; border: 1.5px solid transparent; color: var(--ink2); font-size: 11.5px; font-weight: 800; }
+  .mask-preset.active { background: var(--mint-soft); border-color: #9FE8DA; color: var(--mint-ink); }
+  .mask-slider { width: 100%; margin: 0; accent-color: var(--mint-ink); height: 24px; }
+  .mask-desc { margin: 6px 0 0; font-size: 11px; line-height: 1.5; font-weight: 600; color: var(--ink2); word-break: keep-all; }
+  .mask-desc strong { color: var(--mint-ink); font-weight: 800; }
+  .thumb-mask {
+    position: absolute; left: 0; right: 0; top: 0;
+    background: #0F172A;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 1;
+  }
+  .thumb-mask .tm-lbl { font-size: 8.5px; font-weight: 800; color: #E2E8F0; letter-spacing: -0.02em; white-space: nowrap; }
+  .thumb-del { z-index: 2; }
+  .privacy-notice { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 11px; line-height: 1.5; font-weight: 700; color: var(--ink2); text-align: left; word-break: keep-all; }
   .thumb-strip {
     display: flex;
     gap: 8px;
@@ -956,6 +984,65 @@
     justify-content: center;
     gap: 6px;
   }
+
+  /* ===== 버튼형 오답 선택 그리드 ===== */
+  .wrong-picker { margin-bottom: 14px; padding: 12px; border-radius: 16px; background: var(--fill); }
+  .wp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .wp-title { font-size: 12.5px; font-weight: 800; color: var(--navy); line-height: 1.35; }
+  .wp-title .wp-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--ink3); }
+  .wp-count { flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--coral); background: var(--coral-soft); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .wp-count.zero { color: var(--ink3); background: #fff; }
+  .wp-group-label { font-size: 11px; font-weight: 700; color: var(--ink2); margin: 8px 0 5px; }
+  .wp-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .wp-grid.wp-grid-sub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wp-btn {
+    min-width: 0; min-height: 40px; padding: 0 2px;
+    border-radius: 11px; background: #fff; border: 1.5px solid transparent;
+    color: var(--navy); font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+  }
+  .wp-btn:hover { border-color: #C9D6F5; }
+  .wp-btn:active { transform: scale(0.95); }
+  .wp-btn.active { background: var(--coral); border-color: var(--coral); color: #fff; box-shadow: 0 8px 14px -10px rgba(229, 72, 46, 0.85); }
+  .wp-more {
+    width: 100%; min-height: 34px; margin-top: 6px;
+    border-radius: 10px; background: transparent; border: 1px dashed #C9D6F5;
+    color: var(--ink2); font-size: 11.5px; font-weight: 700;
+  }
+  .wp-more[hidden] { display: none; }
+
+  /* ===== AI 인식 오류 리포트(선택) ===== */
+  .edit-card.fb-card .edit-ic { background: var(--coral-soft); color: var(--coral); }
+  .edit-card.fb-card .edit-t { color: var(--navy); }
+  .fb-help { margin: 0 0 10px; padding: 9px 11px; border-radius: 12px; background: var(--fill); font-size: 12px; line-height: 1.55; font-weight: 600; color: var(--ink2); word-break: keep-all; }
+  .fb-help strong { color: var(--coral); font-weight: 800; }
+  .fb-diff { margin-bottom: 10px; padding: 9px 11px; border-radius: 12px; background: var(--blue-soft); font-size: 12px; font-weight: 700; color: var(--blue); line-height: 1.5; word-break: keep-all; }
+  .fb-diff.none { background: var(--fill); color: var(--ink2); }
+  .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fb-chip {
+    min-height: 36px; padding: 6px 11px; border-radius: 999px;
+    background: var(--fill); border: 1.5px solid transparent;
+    font-size: 12px; font-weight: 700; color: var(--navy); line-height: 1.3;
+    white-space: normal; text-align: left;
+  }
+  .fb-chip.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .fb-memo { background: #fff; }
+  .fb-memo-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 11px; color: var(--ink3); }
+  .fb-memo-meta .fb-privacy { color: var(--coral); font-weight: 700; text-align: right; }
+  .btn-fb {
+    width: 100%; min-height: 44px; margin-top: 10px; padding: 0 16px;
+    border-radius: 999px; background: linear-gradient(180deg, #F15A40 0%, var(--coral) 100%);
+    color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 10px 18px -10px rgba(229, 72, 46, 0.7);
+  }
+  .btn-fb:disabled { opacity: 0.6; cursor: wait; }
+  .fb-status { margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; background: var(--fill); font-size: 12px; line-height: 1.5; font-weight: 600; color: var(--ink2); word-break: keep-all; }
+  .fb-status.err { background: var(--coral-soft); color: var(--coral); }
+  .fb-status.ok { background: var(--mint-soft); color: var(--mint-ink); }
+  .fb-local-note { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: var(--ink3); }
 
   /* Roadmap step inputs */
   .roadmap-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
@@ -2164,6 +2251,23 @@
           </label>
           <input id="photoInput" type="file" accept="image/*" multiple style="display:none">
           <div class="u-note" id="photoCountNote">0장 첨부 · 최대 8장</div>
+
+          <div class="mask-ctrl" id="maskCtrl">
+            <div class="mask-head">
+              <button class="mask-toggle on" id="btnMaskToggle" type="button" aria-pressed="true">🛡️ 상단 이름 가리기 (권장 ON)</button>
+              <span class="mask-value" id="maskValue">12%</span>
+            </div>
+            <div class="mask-row">
+              <div class="mask-presets" role="group" aria-label="상단 가림 비율 프리셋">
+                <button class="mask-preset" type="button" data-mask-ratio="0">끄기</button>
+                <button class="mask-preset active" type="button" data-mask-ratio="12">12%</button>
+                <button class="mask-preset" type="button" data-mask-ratio="18">18%</button>
+              </div>
+              <input class="mask-slider" id="maskSlider" type="range" min="0" max="25" step="1" value="12" aria-label="상단 이름 가림 비율 (0~25%)">
+            </div>
+            <p class="mask-desc">사진 맨 위 <strong id="maskDescPct">12%</strong>를 불투명하게 가린 뒤 AI로 보내요. 이름·학교·반·번호 영역이 서버로 넘어가지 않아요.</p>
+          </div>
+
           <div class="thumb-strip" id="thumbStrip"></div>
           <div class="photo-viewer" id="photoViewer" style="display:none">
             <img id="viewerImg" src="" alt="시험지 확대 보기">
@@ -2172,6 +2276,7 @@
               <button type="button" id="btnCloseViewer" style="font-weight:700">닫기</button>
             </div>
           </div>
+          <p class="privacy-notice" id="privacyNotice">🔒 시험지 사진 원본은 서버·DB에 저장되지 않으며, AI 분석 직후 바로 폐기됩니다.</p>
         </div>
 
         <div class="ai-panel" id="aiPanel">
@@ -2334,11 +2439,50 @@
             <span class="edit-caret" aria-hidden="true"></span>
           </summary>
           <div class="edit-body">
+            <div class="wrong-picker" id="wrongPicker">
+              <div class="wp-head">
+                <div class="wp-title">빠른 오답 선택 <span class="wp-sub">틀린 번호를 탭하면 오답노트에 자동 추가·삭제돼요</span></div>
+                <div class="wp-count zero" id="wrongPickCount">0문항 선택</div>
+              </div>
+              <div class="wp-group-label">객관식</div>
+              <div class="wp-grid" id="wrongGridObj" role="group" aria-label="객관식 오답 번호"></div>
+              <button class="wp-more" id="btnWrongMore" type="button" aria-expanded="false">＋ 31~35번 더 보기</button>
+              <div class="wp-group-label">서술형</div>
+              <div class="wp-grid wp-grid-sub" id="wrongGridSub" role="group" aria-label="서술형 오답 번호"></div>
+            </div>
             <div id="wrongList"></div>
             <button class="btn-add" id="btnAddWrong" type="button">
               <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
               오답 문항 추가하기
             </button>
+          </div>
+        </details>
+
+        <details class="edit-card fb-card" id="feedbackCard">
+          <summary class="edit-sum">
+            <span class="edit-ic" aria-hidden="true">🔍</span>
+            <span class="edit-t">인식 오류 리포트 (선택)</span>
+            <span class="edit-note" id="feedbackCountNote">익명 제보</span>
+            <span class="edit-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="edit-body">
+            <p class="fb-help">AI가 시험지를 잘못 읽은 부분이 있으면 알려 주세요. 선택한 유형과 짧은 메모(개인정보 제외)만 <strong>익명</strong>으로 쌓여 다음 AI 분석 프롬프트에 자동 반영돼요.</p>
+            <div class="fb-diff none" id="fbDiff">AI 자동 분석을 실행한 뒤 오답·점수를 수정하면, AI 원본과의 차이를 여기에 요약해 드려요.</div>
+            <div class="field">
+              <label>어떤 오류가 있었나요? (복수 선택)</label>
+              <div class="fb-chips" id="fbChipRow" role="group" aria-label="인식 오류 유형"></div>
+            </div>
+            <div class="field">
+              <label for="fbMemo">짧은 표기 메모 (선택 · 최대 100자)</label>
+              <textarea id="fbMemo" class="fb-memo" rows="2" maxlength="100" placeholder='예: "빗금(/)을 정답으로 읽음"'></textarea>
+              <div class="fb-memo-meta">
+                <span id="fbMemoCount">0 / 100</span>
+                <span class="fb-privacy">학생 이름·학교·전화번호 등 개인정보는 적지 마세요</span>
+              </div>
+            </div>
+            <button class="btn-fb" id="btnFeedbackSave" type="button">오류 패턴 저장하기</button>
+            <p class="fb-status" id="fbStatus" role="status" aria-live="polite" hidden></p>
+            <p class="fb-local-note" id="fbLocalNote" hidden></p>
           </div>
         </details>
 
@@ -2710,6 +2854,9 @@
 <div class="toast" id="toast"></div>
 
 
+<script src="lib/privacy.js"></script>
+<script src="lib/wrong-grid.js"></script>
+<script src="lib/feedback-client.js"></script>
 <script>
 
 (function() {
@@ -2720,6 +2867,18 @@
   const AI_KEY_STORAGE = 'pamus_gemini_key_v1';
   const MAX_PHOTOS = 8;
   const IS_KAKAO = /KAKAOTALK/i.test(navigator.userAgent || '');
+  const PRIVACY = window.PamusPrivacy;
+  const MASK_KEY = 'pamus_mask_ratio_v1';
+  let maskRatio = PRIVACY ? PRIVACY.MASK_DEFAULT_RATIO : 0.12; // 0~0.25 · 기본 ON 12%
+  let lastMaskRatio = 0.12;
+  try {
+    const savedMask = localStorage.getItem(MASK_KEY);
+    if (PRIVACY && savedMask != null && savedMask !== '') {
+      const p = Number(savedMask);
+      if (Number.isFinite(p)) maskRatio = PRIVACY.percentToRatio(p);
+    }
+  } catch (e) {}
+  if (maskRatio > 0) lastMaskRatio = maskRatio;
 
   const AREAS = [
     { key: 'vocab', label: '어휘' },
@@ -2905,7 +3064,8 @@
       ],
       improve: '',
       homeCoach: '',
-      teacherNote: ''
+      teacherNote: '',
+      aiBaseline: null
     };
   }
 
@@ -2932,6 +3092,20 @@
     if (typeof rep.strengths !== 'string') rep.strengths = rep.strengths == null ? '' : String(rep.strengths);
     // 예전 저장 리포트·AI 응답에 없던 담당 선생님 한마디 필드는 빈 문자열로 보정합니다.
     if (typeof rep.teacherNote !== 'string') rep.teacherNote = rep.teacherNote == null ? '' : String(rep.teacherNote);
+    // AI 원본 스냅샷(인식 오류 리포트 비교 기준) — 숫자·문항 번호만 보관, 없으면 null
+    if (!rep.aiBaseline || typeof rep.aiBaseline !== 'object' || Array.isArray(rep.aiBaseline)) {
+      rep.aiBaseline = null;
+    } else {
+      const b = rep.aiBaseline;
+      const bScore = (b.score === '' || b.score == null || !Number.isFinite(Number(b.score))) ? null : Number(b.score);
+      const bMax = Number.isFinite(Number(b.maxScore)) && Number(b.maxScore) > 0 ? Number(b.maxScore) : 100;
+      rep.aiBaseline = {
+        capturedAt: b.capturedAt ? String(b.capturedAt) : null,
+        score: bScore,
+        maxScore: bMax,
+        wrongNums: Array.isArray(b.wrongNums) ? b.wrongNums.map(x => String(x)).filter(Boolean).slice(0, 60) : []
+      };
+    }
     const src = Array.isArray(rep.roadmap) ? rep.roadmap : [];
     rep.roadmap = [0, 1, 2].map(i => {
       const r = src[i] && typeof src[i] === 'object' ? src[i] : {};
@@ -3059,6 +3233,61 @@
     t._timer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  // ===== 업로드 사진 상단 이름 가림막 =====
+  function maskPercent() {
+    return PRIVACY ? PRIVACY.ratioToPercent(maskRatio) : Math.round(maskRatio * 100);
+  }
+
+  function syncMaskUi() {
+    const pct = maskPercent();
+    const on = pct > 0;
+    const toggle = $('btnMaskToggle');
+    if (toggle) {
+      toggle.classList.toggle('on', on);
+      toggle.setAttribute('aria-pressed', String(on));
+      toggle.textContent = on ? '🛡️ 상단 이름 가리기 (권장 ON)' : '🛡️ 상단 이름 가리기 (꺼짐)';
+    }
+    const val = $('maskValue');
+    if (val) val.textContent = on ? `${pct}%` : '꺼짐';
+    const slider = $('maskSlider');
+    if (slider) slider.value = String(pct);
+    const descPct = $('maskDescPct');
+    if (descPct) descPct.textContent = on ? `${pct}%` : '0%';
+    document.querySelectorAll('#maskCtrl [data-mask-ratio]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.maskRatio) === pct);
+    });
+  }
+
+  function applyMaskRatio(ratio, opts) {
+    if (!PRIVACY) return;
+    const r = PRIVACY.clampMaskRatio(ratio);
+    maskRatio = r;
+    if (r > 0) lastMaskRatio = r;
+    try { localStorage.setItem(MASK_KEY, String(PRIVACY.ratioToPercent(r))); } catch (e) {}
+    syncMaskUi();
+    renderPhotos();
+    if (opts && opts.toast) {
+      showToast(r > 0 ? `사진 상단 ${PRIVACY.ratioToPercent(r)}%를 불투명하게 가려서 보내요` : '상단 이름 가림을 껐어요 · 사진이 그대로 AI로 전송됩니다');
+    }
+  }
+
+  function initMaskUi() {
+    if (!PRIVACY) return;
+    syncMaskUi();
+    const toggle = $('btnMaskToggle');
+    if (toggle) {
+      toggle.addEventListener('click', () => applyMaskRatio(maskRatio > 0 ? 0 : lastMaskRatio, { toast: true }));
+    }
+    document.querySelectorAll('#maskCtrl [data-mask-ratio]').forEach((b) => {
+      b.addEventListener('click', () => applyMaskRatio(Number(b.dataset.maskRatio) / 100, { toast: true }));
+    });
+    const slider = $('maskSlider');
+    if (slider) {
+      slider.addEventListener('input', () => applyMaskRatio(Number(slider.value) / 100, {}));
+      slider.addEventListener('change', () => applyMaskRatio(Number(slider.value) / 100, { toast: true }));
+    }
+  }
+
   // Render area inputs
   function renderAreaInputs() {
     const wrap = $('areaInputs');
@@ -3136,9 +3365,272 @@
         const i = Number(el.dataset.idx);
         const f = el.dataset.field;
         state.wrongs[i][f] = el.value;
+        if (f === 'num') syncWrongGrid();
         renderPreview();
       });
     });
+    syncWrongGrid();
+  }
+
+  // ===== 버튼형 오답 선택 그리드 (양방향 동기화) =====
+  const WG = window.PamusWrongGrid;
+  let wrongGridExpanded = false;
+
+  function wrongGridButtons() {
+    return Array.prototype.slice.call(document.querySelectorAll('#wrongPicker [data-wkey]'));
+  }
+
+  function renderWrongGrid() {
+    const objWrap = $('wrongGridObj');
+    const subWrap = $('wrongGridSub');
+    if (!objWrap || !subWrap || !WG) return;
+    objWrap.innerHTML = '';
+    subWrap.innerHTML = '';
+    WG.objectiveRange(wrongGridExpanded).forEach((key) => {
+      const n = key.split(':')[1];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wp-btn';
+      b.dataset.wkey = key;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', `${n}번 오답`);
+      b.textContent = n;
+      objWrap.appendChild(b);
+    });
+    WG.subjectiveRange().forEach((key) => {
+      const n = key.split(':')[1];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wp-btn';
+      b.dataset.wkey = key;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', `서술형 ${n} 오답`);
+      b.textContent = `서술형 ${n}`;
+      subWrap.appendChild(b);
+    });
+    const more = $('btnWrongMore');
+    if (more) {
+      more.hidden = wrongGridExpanded;
+      more.setAttribute('aria-expanded', String(wrongGridExpanded));
+    }
+    syncWrongGrid();
+  }
+
+  function syncWrongGrid() {
+    if (!WG) return;
+    if (!Array.isArray(state.wrongs)) state.wrongs = [];
+    // 31~35번이 이미 선택돼 있으면(예: AI 분석 결과·직접 입력) 그리드를 자동으로 펼칩니다.
+    if (!wrongGridExpanded && WG.hasExtendedObjective(state.wrongs)) {
+      wrongGridExpanded = true;
+      renderWrongGrid();
+      return;
+    }
+    const selected = WG.wrongKeys(state.wrongs);
+    const set = new Set(selected);
+    wrongGridButtons().forEach((btn) => {
+      const on = set.has(btn.dataset.wkey);
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    const countEl = $('wrongPickCount');
+    if (countEl) {
+      const n = selected.length;
+      countEl.textContent = `${n}문항 선택`;
+      countEl.classList.toggle('zero', n === 0);
+    }
+  }
+
+  function initWrongGrid() {
+    if (!WG) return;
+    renderWrongGrid();
+    const picker = $('wrongPicker');
+    if (!picker) return;
+    picker.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-wkey]');
+      if (!btn) return;
+      const res = WG.toggleWrong(state, btn.dataset.wkey);
+      if (!res.changed) return;
+      renderWrongInputs();
+      renderPreview();
+      showToast(res.added ? `${res.num} 오답을 오답노트에 추가했어요` : `${res.num} 오답을 오답노트에서 뺐어요`);
+    });
+    const more = $('btnWrongMore');
+    if (more) {
+      more.addEventListener('click', () => {
+        wrongGridExpanded = !wrongGridExpanded;
+        renderWrongGrid();
+      });
+    }
+  }
+
+  // ===== AI 인식 오류 리포트 (선택) — 익명 피드백 · localStorage 폴백 =====
+  const FB = window.PamusFeedback;
+  const fbSelected = new Set();
+  let isSavingFeedback = false;
+  let fbInitialized = false;
+
+  function fbSetStatus(msg, type) {
+    const el = $('fbStatus');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'fb-status' + (msg ? ' show' : '') + (type ? ' ' + type : '');
+    el.hidden = !msg;
+  }
+
+  function updateFeedbackLocalNote() {
+    const el = $('fbLocalNote');
+    if (!el || !FB) return;
+    const n = FB.loadLocalFeedback().length;
+    el.hidden = n === 0;
+    el.textContent = n ? `이 브라우저에 임시 보관된 익명 제보 ${n}건 (서버 저장소가 준비되면 다시 보낼 수 있어요)` : '';
+    const cnt = $('feedbackCountNote');
+    if (cnt) cnt.textContent = n ? `익명 제보 · 임시 ${n}건` : '익명 제보';
+  }
+
+  function updateFeedbackDiff() {
+    const el = $('fbDiff');
+    if (!el || !FB) return;
+    const diff = FB.computeDiff(state.aiBaseline, state);
+    if (!diff.hadBaseline) {
+      el.className = 'fb-diff none';
+      el.textContent = 'AI 자동 분석을 실행한 뒤 오답·점수를 수정하면, AI 원본과의 차이를 여기에 요약해 드려요. (분석 전에는 유형·메모만 익명 저장할 수 있어요)';
+      return;
+    }
+    const bits = [];
+    if (diff.scoreDiff == null) bits.push('점수 비교 불가');
+    else if (diff.scoreDiff === 0) bits.push('점수 차이 0점');
+    else bits.push(`점수 ${diff.scoreDiff > 0 ? '+' : ''}${diff.scoreDiff}점`);
+    bits.push(`오답 ${diff.wrongCountBefore}→${diff.wrongCountAfter}문항(${diff.wrongCountDiff > 0 ? '+' : ''}${diff.wrongCountDiff})`);
+    if (diff.wrongAdded.length) bits.push(`추가 ${diff.wrongAdded.join(', ')}`);
+    if (diff.wrongRemoved.length) bits.push(`제거 ${diff.wrongRemoved.join(', ')}`);
+    el.className = 'fb-diff';
+    el.textContent = `AI 원본 대비 수정: ${bits.join(' · ')}`;
+  }
+
+  function renderFeedbackChips() {
+    const wrap = $('fbChipRow');
+    if (!wrap || !FB) return;
+    if (!fbInitialized) {
+      wrap.innerHTML = '';
+      FB.FEEDBACK_TYPES.forEach((type) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fb-chip';
+        b.dataset.fbtype = type;
+        b.setAttribute('aria-pressed', 'false');
+        b.textContent = type;
+        wrap.appendChild(b);
+      });
+      wrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fbtype]');
+        if (!btn) return;
+        const type = btn.dataset.fbtype;
+        if (fbSelected.has(type)) fbSelected.delete(type);
+        else fbSelected.add(type);
+        btn.classList.toggle('active', fbSelected.has(type));
+        btn.setAttribute('aria-pressed', String(fbSelected.has(type)));
+      });
+      const memo = $('fbMemo');
+      if (memo) {
+        memo.addEventListener('input', () => {
+          const c = $('fbMemoCount');
+          if (c) c.textContent = `${memo.value.length} / ${FB.MAX_MEMO_LEN}`;
+          const st = $('fbStatus');
+          if (st && !st.hidden && !st.classList.contains('ok')) fbSetStatus('', '');
+        });
+      }
+      fbInitialized = true;
+    }
+    updateFeedbackLocalNote();
+  }
+
+  async function submitRecognitionFeedback() {
+    if (isSavingFeedback || !FB) return;
+    const memoEl = $('fbMemo');
+    const memo = memoEl ? memoEl.value : '';
+    const draft = FB.validateDraft({ types: Array.from(fbSelected), memo: memo, studentName: state.name });
+    if (!draft.ok) {
+      fbSetStatus(draft.message, 'err');
+      showToast(draft.message);
+      return;
+    }
+    if (serverRequiresCode && !academyCode) {
+      openCodeModal('인식 오류 리포트를 저장하려면 학원 초대 코드를 한 번만 입력해 주세요.');
+      fbSetStatus('학원 초대 코드를 확인한 뒤 다시 눌러 주세요.', 'err');
+      showToast('학원 초대 코드를 입력해 주세요');
+      return;
+    }
+    const built = FB.buildFeedbackPayload({
+      types: Array.from(fbSelected),
+      memo: memo,
+      baseline: state.aiBaseline,
+      current: state,
+      academyCode: academyCode || ''
+    });
+    if (!built.ok) {
+      fbSetStatus(built.message, 'err');
+      showToast(built.message);
+      return;
+    }
+    isSavingFeedback = true;
+    const btn = $('btnFeedbackSave');
+    if (btn) { btn.disabled = true; btn.classList.add('loading'); btn.textContent = '저장하는 중…'; }
+    fbSetStatus('익명 오류 패턴을 저장하고 있어요…', '');
+    try {
+      const res = await fetch('/api/recognition-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(built.payload)
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok || !data || !data.ok) {
+        const code = data && data.code;
+        const msg = (data && (data.message || data.error)) || `저장에 실패했어요 (HTTP ${res.status}).`;
+        if (code === 'ACADEMY_CODE_REQUIRED' || code === 'INVALID_ACADEMY_CODE' || code === 'ACADEMY_INACTIVE') {
+          if (code === 'ACADEMY_INACTIVE') { academyInactive = true; renderAcademyBadge(); }
+          openCodeModal(msg);
+        }
+        fbSetStatus(msg, 'err');
+        showToast('인식 오류 리포트를 저장하지 못했어요');
+        return;
+      }
+      if (data.stored === true) {
+        fbSetStatus(data.message || '익명 인식 오류 패턴을 저장했어요.', 'ok');
+        showToast('익명 오류 패턴을 저장했어요');
+        fbSelected.clear();
+        document.querySelectorAll('#fbChipRow [data-fbtype]').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+        if (memoEl) { memoEl.value = ''; const c = $('fbMemoCount'); if (c) c.textContent = `0 / ${FB.MAX_MEMO_LEN}`; }
+      } else {
+        // 202 폴백: 테이블 미생성·DB 미설정 → 이 브라우저 localStorage에만 익명 누적
+        FB.appendLocalFeedback(null, built.payload, { reason: data.reason || 'FALLBACK' });
+        fbSetStatus(data.message || '서버 저장소가 준비되지 않아 이 브라우저에만 임시 보관했어요.', 'ok');
+        showToast('이 브라우저에만 임시 보관했어요');
+        updateFeedbackLocalNote();
+      }
+    } catch (err) {
+      const msg = err && err.message ? err.message : '저장 중 오류가 났어요.';
+      if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+        FB.appendLocalFeedback(null, built.payload, { reason: 'OFFLINE' });
+        updateFeedbackLocalNote();
+        fbSetStatus('서버에 연결하지 못해 이 브라우저에만 임시 보관했어요.', 'err');
+      } else {
+        fbSetStatus(msg, 'err');
+      }
+      showToast('인식 오류 리포트를 저장하지 못했어요');
+    } finally {
+      isSavingFeedback = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('loading'); btn.textContent = '오류 패턴 저장하기'; }
+    }
+  }
+
+  function initFeedbackUi() {
+    if (!FB) return;
+    renderFeedbackChips();
+    updateFeedbackDiff();
+    const btn = $('btnFeedbackSave');
+    if (btn) btn.addEventListener('click', submitRecognitionFeedback);
+    updateFeedbackLocalNote();
   }
 
   function escapeHtml(str) {
@@ -3366,15 +3858,16 @@
     btn.textContent = '다듬는 중…';
     setTeacherPolishStatus(`‘${TEACHER_TONE_LABELS[teacherTone]}’ 말투로 자연스럽게 다듬고 있어요…`, '');
 
+    // 🔒 가명화: 실제 학생 이름은 서버로 보내지 않고 __STUDENT__ 토큰으로 바꿔 보냅니다.
+    //    메모 안에 이름이 적혀 있어도 전송 전에 토큰으로 치환하고, 응답은 브라우저에서만 실제 이름으로 복원합니다.
+    const realName = cleanStr(state.name || '');
+    const memoForAi = PRIVACY ? PRIVACY.pseudonymizeText(memo, realName) : memo;
+
     try {
-      const payload = {
-        memo,
-        tone: teacherTone,
-        studentName: cleanStr(state.name || ''),
-        grade: cleanStr(state.grade || '')
-      };
-      if (academyCode) payload.academyCode = academyCode;
-      if (aiKey) payload.apiKey = aiKey;
+      // 가명 페이로드 생성은 lib/privacy.js(단위 테스트 대상)에 위임 — payload 안에 실제 이름이 없음을 테스트로 검증합니다.
+      const payload = PRIVACY
+        ? PRIVACY.buildPolishRequestPayload({ memo, name: realName, tone: teacherTone, grade: cleanStr(state.grade || ''), academyCode: academyCode || '', apiKey: aiKey || '' })
+        : { memo: memoForAi, tone: teacherTone, studentName: realName ? '__STUDENT__' : '', grade: cleanStr(state.grade || ''), ...(academyCode ? { academyCode } : {}), ...(aiKey ? { apiKey: aiKey } : {}) };
 
       const res = await fetch('/api/polish-note', {
         method: 'POST',
@@ -3402,13 +3895,15 @@
         throw new Error(msg);
       }
 
-      const polished = String(data.polished || '').trim();
-      if (!polished) throw new Error('다듬은 문장이 비어 있어요. 메모를 조금 더 적어 다시 시도해 주세요.');
+      const polishedRaw = String(data.polished || '').trim();
+      if (!polishedRaw) throw new Error('다듬은 문장이 비어 있어요. 메모를 조금 더 적어 다시 시도해 주세요.');
+      // 서버에서 돌아온 __STUDENT__ 토큰(+조사)을 이 브라우저 로컬에서만 실제 학생 이름으로 복원합니다.
+      const polished = PRIVACY ? PRIVACY.restoreStudentName(polishedRaw, realName) : polishedRaw;
 
       state.teacherNote = polished;
       $('fTeacherNote').value = polished;
       renderPreview();
-      setTeacherPolishStatus('말투에 맞게 다듬었어요! 위 칸에서 편하게 살짝 고쳐 쓰세요.', 'ok');
+      setTeacherPolishStatus('말투에 맞게 다듬었어요! 이름은 이 브라우저에서만 복원했고, 위 칸에서 편하게 살짝 고쳐 쓰세요.', 'ok');
       showToast('말투에 맞게 다듬었어요! 편하게 살짝 고쳐 쓰세요.');
     } catch (err) {
       const msg = err && err.message ? err.message : '한마디 다듬기 중 오류가 났어요. 잠시 후 다시 시도해 주세요.';
@@ -3522,10 +4017,14 @@
     $('photoCountNote').textContent = `${photos.length}장 첨부 · 최대 ${MAX_PHOTOS}장`;
     const strip = $('thumbStrip');
     strip.innerHTML = '';
+    const maskPctNow = maskPercent();
     photos.forEach((p, idx) => {
       const item = document.createElement('div');
       item.className = 'thumb-item';
-      item.innerHTML = `<img src="${p.url}" alt=""><button class="thumb-del" type="button">×</button>`;
+      const maskHtml = maskPctNow > 0
+        ? `<span class="thumb-mask" style="height:${maskPctNow}%" aria-hidden="true"><span class="tm-lbl">이름 가림</span></span>`
+        : '';
+      item.innerHTML = `<img src="${p.url}" alt="">${maskHtml}<button class="thumb-del" type="button">×</button>`;
       item.querySelector('img').addEventListener('click', () => {
         $('viewerImg').src = p.url;
         $('viewerCaption').textContent = `${idx + 1}번째 시험지 (${p.name})`;
@@ -3674,6 +4173,7 @@
     renderStep1Ui();
     renderAnalysisUi();
     renderSummaryPreview();
+    updateFeedbackDiff();
   }
 
   // Save / Load student list
@@ -4998,11 +5498,14 @@
     return Math.floor((b64.length * 3) / 4);
   }
 
-  async function compressImageForAI(file, maxBytes, maxEdge) {
+  async function compressImageForAI(file, maxBytes, maxEdge, maskRatioValue) {
     const img = await loadImageFromFile(file);
     const srcW = img.naturalWidth || img.width;
     const srcH = img.naturalHeight || img.height;
     if (!srcW || !srcH) throw new Error('이미지 크기를 확인하지 못했어요');
+
+    const rawMask = (maskRatioValue == null) ? maskRatio : maskRatioValue;
+    const maskR = PRIVACY ? PRIVACY.clampMaskRatio(rawMask) : Math.min(0.25, Math.max(0, Number(rawMask) || 0));
 
     let scale = Math.min(1, maxEdge / Math.max(srcW, srcH));
     const qualities = [0.86, 0.8, 0.72, 0.64, 0.56, 0.48, 0.4];
@@ -5017,6 +5520,14 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
+      // 🔒 상단 이름 가림막: base64 인코딩 직전에 실제 픽셀을 불투명하게 덮어 AI 서버로 넘어가지 않게 합니다.
+      if (maskR > 0) {
+        const rect = PRIVACY ? PRIVACY.maskRect(w, h, maskR) : { x: 0, y: 0, width: w, height: Math.max(1, Math.round(h * maskR)) };
+        if (rect.height > 0) {
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+        }
+      }
       for (const q of qualities) {
         output = canvas.toDataURL('image/jpeg', q);
         if (dataUrlRawBytes(output) <= maxBytes) return output;
@@ -5024,6 +5535,33 @@
       scale *= 0.8;
     }
     return output;
+  }
+
+  // 파일 객체 없이 dataURL 미리보기만 있는 사진도 같은 가림막을 씌워 인코딩합니다.
+  function maskDataUrlForAI(dataUrl, ratio) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) { reject(new Error('이미지 크기를 확인하지 못했어요')); return; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const rect = PRIVACY ? PRIVACY.maskRect(w, h, ratio) : { x: 0, y: 0, width: w, height: Math.max(1, Math.round(h * (Number(ratio) || 0))) };
+        if (rect.height > 0) {
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+        }
+        resolve(canvas.toDataURL('image/jpeg', 0.86));
+      };
+      img.onerror = () => reject(new Error('이미지를 읽지 못했어요'));
+      img.src = dataUrl;
+    });
   }
 
   async function prepareImagesForAI(targetPhotos) {
@@ -5034,18 +5572,26 @@
     const perBudget = Math.max(220_000, Math.floor(totalRawBudget / Math.max(1, count)));
     const maxEdge = count <= 2 ? 1800 : (count <= 3 ? 1600 : 1400);
     const images = [];
+    const maskNow = maskRatio; // 분석 시작 시점의 가림 비율(0~0.25)을 모든 사진에 동일 적용
 
     for (let i = 0; i < count; i++) {
       const p = targetPhotos[i];
       let dataUrl;
       if (p.file) {
         try {
-          dataUrl = await compressImageForAI(p.file, perBudget, maxEdge);
+          dataUrl = await compressImageForAI(p.file, perBudget, maxEdge, maskNow);
         } catch (err) {
           throw new Error(`${i + 1}번째 사진(${p.name})을 분석용으로 변환하지 못했어요. JPG·PNG 사진으로 다시 올려 주세요.`);
         }
       } else {
         dataUrl = p.url;
+        if (maskNow > 0) {
+          try {
+            dataUrl = await maskDataUrlForAI(dataUrl, maskNow);
+          } catch (err) {
+            throw new Error(`${i + 1}번째 사진(${p.name})에 상단 가림막을 씌우지 못했어요.`);
+          }
+        }
       }
       if (!/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(String(dataUrl || ''))) {
         throw new Error(`${i + 1}번째 사진 형식을 변환하지 못했어요.`);
@@ -5062,9 +5608,11 @@
     const allowedReasons = ['개념 부족', '어휘 혼동', '지문 오독', '서술형 감점', '단순 실수'];
     const txt = (v) => String(v == null ? '' : v).trim();
 
-    // AI 분석 결과는 업로드한 시험지 기준으로 덮어써서, 이전 예시 데이터가 남지 않게 합니다.
-    state.name = txt(r.name);
-    state.school = txt(r.school);
+    // 개인정보 보호(가명화): AI는 학생 이름·학교를 추출하지 않습니다(서버에서도 빈 문자열로 강제).
+    // 선생님이 브라우저에 직접 입력·보관 중인 이름·학교는 AI 결과로 덮어쓰지 않고 그대로 보존합니다.
+    // (리포트 미리보기·PNG·PDF·카톡 공유 때만 이 브라우저 로컬에서 실제 이름이 표기됩니다.)
+    state.name = cleanStr(state.name);
+    state.school = cleanStr(state.school);
     state.period = txt(r.period);
     state.delta = txt(r.delta);
     if (validGrades.includes(txt(r.grade))) state.grade = txt(r.grade);
@@ -5116,6 +5664,9 @@
       state.roadmap = [{ step: '', detail: '' }, { step: '', detail: '' }, { step: '', detail: '' }];
     }
 
+    // AI가 읽은 원본 스냅샷을 보관합니다. (인식 오류 리포트의 차이 비교 기준 · 학생 이름·학교·사진 미포함)
+    if (window.PamusFeedback) state.aiBaseline = window.PamusFeedback.createBaseline(state);
+
     syncFormFromState();
 
     setStep(2);
@@ -5156,7 +5707,7 @@
     btn.classList.add('loading');
     btn.textContent = `AI 분석 중… (${targetPhotos.length}장)`;
     if (!$('aiKeyBox').hidden) setKeyBoxOpen(false);
-    setAiStatus(`시험지 ${targetPhotos.length}장을 압축해 분석 중입니다… 보통 15~40초 걸려요.`, 'loading');
+    setAiStatus(`시험지 ${targetPhotos.length}장을 압축${maskPercent() > 0 ? `하고 상단 ${maskPercent()}%를 가린 뒤` : '해'} 분석 중입니다… 보통 15~40초 걸려요.`, 'loading');
 
     try {
       const images = await prepareImagesForAI(targetPhotos);
@@ -5192,7 +5743,7 @@
 
       applyAiReport(data.report || {});
       if (academyCode) { verifyAcademyCode(academyCode, { silent: true }); }
-      setAiStatus('AI 분석 완료! 학생 정보·영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 채웠어요. 내용을 확인하고 필요하면 수정하세요.', 'ok');
+      setAiStatus('AI 분석 완료! 학생 이름·학교는 입력해 둔 값을 그대로 두고, 영역별 점수·오답노트·출제 경향·강점·로드맵·코칭 초안을 채웠어요. 내용을 확인하고 필요하면 수정하세요.', 'ok');
       showToast('AI 분석 결과를 채웠어요');
     } catch (err) {
       const msg = err && err.message ? err.message : 'AI 분석 중 오류가 났어요. 잠시 후 다시 시도해 주세요.';
@@ -6132,6 +6683,9 @@
   checkAnalyzeServer();
   initAcademyCode();
   applyReportTypeUi();
+  initMaskUi();
+  initWrongGrid();
+  initFeedbackUi();
   syncFormFromState();
   renderSavedList();
   setStep(1);

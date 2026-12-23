@@ -11,6 +11,9 @@
     },
     "api/admin.js": {
       "maxDuration": 30
+    },
+    "api/recognition-feedback.js": {
+      "maxDuration": 20
     }
   },
   "rewrites": [

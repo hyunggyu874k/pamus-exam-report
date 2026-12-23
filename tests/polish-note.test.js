@@ -225,7 +225,9 @@ test('buildPrompt: 메모·말투 방향·이름 조사·AI 티 금지 규칙이
   assert.match(p, /2~3문장\(공백 포함 90~180자\)/);
   assert.match(p, /어휘력이 향상했고 스피킹이 자연스러움/);
   assert.match(p, /칭찬·격려형/);
-  assert.match(p, /김서준이가/);
+  // 가명화: 실제 이름은 프롬프트에 절대 들어가지 않고 __STUDENT__ 토큰만 쓰입니다.
+  assert.doesNotMatch(p, /김서준/);
+  assert.match(p, /__STUDENT__/);
   assert.match(p, /딱 1회만 부르고/);
   assert.match(p, /학년: 중2/);
   // AI 티 금지 규칙
@@ -240,7 +242,8 @@ test('buildPrompt: 메모·말투 방향·이름 조사·AI 티 금지 규칙이
 
   const cheer = handler.buildPrompt({ memo: MEMO, tone: 'encourage', studentName: '김지수' });
   assert.match(cheer, /아쉬움·응원형/);
-  assert.match(cheer, /김지수가/);
+  assert.doesNotMatch(cheer, /김지수/);
+  assert.match(cheer, /__STUDENT__/);
   assert.doesNotMatch(cheer, /학년:/);
 
   const focus = handler.buildPrompt({ memo: MEMO, tone: 'focus' });
@@ -329,8 +332,10 @@ test('POST /api/polish-note: 메모와 말투로 Gemini 를 호출해 다듬은 
   assert.ok(calls[0].url.endsWith(':generateContent'));
   const prompt = calls[0].body.contents[0].parts[0].text;
   assert.match(prompt, /어휘력이 향상했고 스피킹이 자연스러움/);
-  assert.match(prompt, /김서준이가/);
+  assert.match(prompt, /__STUDENT__/);
+  assert.doesNotMatch(prompt, /김서준/); // 실명이 실수로 와도 프롬프트에 남지 않음
   assert.match(prompt, /칭찬·격려형/);
+  assert.equal(json.meta.privacy.nameNeutralized, true);
   // 텍스트 응답: JSON 스키마/responseMimeType 없이 본문만 받습니다.
   assert.equal(calls[0].body.generationConfig.responseMimeType, undefined);
   assert.equal(calls[0].body.generationConfig.responseSchema, undefined);
@@ -461,6 +466,60 @@ test('서버 키가 없으면 BYOK(apiKey)로 호출하고 응답에 키를 노�
   assert.equal(seenKey, 'byok-client-key-123');
   assert.equal(json.meta.keySource, 'client');
   assert.ok(!res.body.includes('byok-client-key-123'));
+});
+
+// ---------------------------------------------------------------------------
+// 가명화(개인정보 차단) — 서버 이중 안전장치
+// ---------------------------------------------------------------------------
+test('가명화: studentName "__STUDENT__" + 이름이 든 메모 → 프롬프트에는 토큰만 남고 실명·이름 부분은 사라진다', async () => {
+  let promptSeen = '';
+  global.fetch = async (url, init) => {
+    if (String(url).includes('generativelanguage.googleapis.com')) {
+      promptSeen = JSON.parse(init.body).contents[0].parts[0].text;
+      return geminiOk('__STUDENT__이가 요즘 어휘력이 많이 향상되었고, 스피킹도 한결 자연스러워졌습니다.');
+    }
+    return realFetch(url, init);
+  };
+
+  const { res, json } = await callPost({
+    // 실제 클라이언트(lib/privacy.js buildPolishRequestPayload)가 이름을 토큰으로 바꿔 보내는 본문
+    memo: '__STUDENT__이가 어휘력이 향상했고 __STUDENT__이는 스피킹도 자연스러워짐',
+    tone: 'praise',
+    studentName: '__STUDENT__',
+    grade: '중2'
+  });
+  assert.equal(res.statusCode, 200);
+  assert.ok(!promptSeen.includes('김서준'));
+  assert.ok(!promptSeen.includes('서준'));
+  assert.match(promptSeen, /__STUDENT__이가 어휘력이 향상했고/);
+  assert.match(promptSeen, /학생 이름: __STUDENT__/);
+  // 응답에는 토큰이 그대로 남아 브라우저가 이름으로 복원할 수 있습니다.
+  assert.match(json.polished, /__STUDENT__이가/);
+  assert.equal(json.meta.privacy.placeholderUsed, true);
+  assert.ok(!res.body.includes('김서준')); // 응답 본문에도 실명 없음
+});
+
+test('가명화 이중 안전장치: 클라이언트가 실수로 실명(studentName)을 보내도 프롬프트·응답에 실명이 남지 않는다', async () => {
+  let promptSeen = '';
+  global.fetch = async (url, init) => {
+    if (String(url).includes('generativelanguage.googleapis.com')) {
+      promptSeen = JSON.parse(init.body).contents[0].parts[0].text;
+      return geminiOk('__STUDENT__가 수업에 열심히 참여했습니다.');
+    }
+    return realFetch(url, init);
+  };
+  const { res, json } = await callPost({
+    memo: '김지수가 수업에 열심히 참여함',
+    tone: 'praise',
+    studentName: '김지수'
+  });
+  assert.equal(res.statusCode, 200);
+  assert.ok(!promptSeen.includes('김지수'));
+  assert.ok(!promptSeen.includes('지수'));
+  assert.match(promptSeen, /__STUDENT__/);
+  assert.equal(json.meta.privacy.nameNeutralized, true);
+  assert.equal(json.meta.privacy.placeholderUsed, true);
+  assert.ok(!res.body.includes('김지수'));
 });
 
 // ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@
  */
 
 const supabase = require('./_supabase');
+const recognition = require('./_recognition');
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -97,8 +98,8 @@ const AREA_SCHEMA = {
 const REPORT_SCHEMA = {
   type: 'OBJECT',
   properties: {
-    name: { type: 'STRING', description: '학생 이름. 사진에 없으면 빈 문자열' },
-    school: { type: 'STRING', description: '학교명. 사진에 없으면 빈 문자열' },
+    name: { type: 'STRING', description: '항상 빈 문자열(""). 학생 이름은 개인정보 보호를 위해 추출하지 않습니다.' },
+    school: { type: 'STRING', description: '항상 빈 문자열(""). 학교명은 개인정보 보호를 위해 추출하지 않습니다.' },
     grade: { type: 'STRING', description: '학년(초5~고3 중 하나). 사진에 없으면 빈 문자열' },
     period: { type: 'STRING', description: '시험명/시기. 예: 2026년 2학기 기말고사. 사진에 없으면 빈 문자열' },
     score: { type: 'NUMBER', description: '획득 점수(또는 영역별 정답률로 계산한 예상 점수)' },
@@ -152,17 +153,18 @@ const REPORT_SCHEMA = {
   propertyOrdering: ['name', 'school', 'grade', 'period', 'score', 'maxScore', 'delta', 'areas', 'wrongs', 'improve', 'homeCoach', 'examTrend', 'strengths', 'roadmap']
 };
 
-const PROMPT = `당신은 한국 학원의 영어 내신 분석 담당 교사입니다. 첨부한 시험지 사진(여러 장, 최대 8장)을 꼼꼼히 읽고, 학부모님께 발송할 1장 내신 분석·코칭 리포트 JSON을 작성하세요.
+const PROMPT_HEAD = `당신은 한국 학원의 영어 내신 분석 담당 교사입니다. 첨부한 시험지 사진(여러 장, 최대 8장)을 꼼꼼히 읽고, 학부모님께 발송할 1장 내신 분석·코칭 리포트 JSON을 작성하세요.
 
 [사진 판독 규칙]
-1. 사진에서 확인되는 정보만 사실대로 추출합니다. 보이지 않는 학생 이름·학교·직전 점수는 지어내지 말고 빈 문자열("")로 둡니다.
+1. 사진에서 확인되는 정보만 사실대로 추출합니다. 학생 이름·학교명·전화번호·반·번호 같은 개인정보는 절대 추출하지 말고 name과 school은 항상 빈 문자열("")로 둡니다. 보이지 않는 직전 점수는 지어내지 말고 빈 문자열("")로 둡니다.
 2. 시험지에 채점 표시(○, ×, 점수, 감점, 빨간 펜 등)가 있으면 정확히 반영합니다.
 3. 문항을 영역별(어휘, 어법, 독해, 서술형)로 분류해 맞은 수/전체 문항을 셉니다. 서술형은 부분 점수·감점 문항도 틀린 문항으로 포함합니다.
 4. 전체 점수가 사진에 없으면 영역별 정답률로 예상 점수를 계산합니다: round((전체 맞은 수 / 전체 문항 수) × maxScore). 만점이 보이지 않으면 100으로 둡니다.
 5. 시험 범위·시험명(예: 2026년 2학기 기말고사)이 보이면 period에 적고, 모르면 ""로 둡니다. 연도는 사진에 있는 경우만 적습니다.
 6. 학년은 초5, 초6, 중1, 중2, 중3, 고1, 고2, 고3 중 하나로 적고, 확실하지 않으면 ""로 둡니다.
+7. 사진 맨 위는 이름·학교·반·번호를 가리는 불투명 가림막으로 가려져 있을 수 있습니다. 가려진 영역의 글자는 추측하거나 지어내지 마세요.`;
 
-[작성 규칙]
+const PROMPT_TAIL = `[작성 규칙]
 - wrongs: 핵심 오답 문항을 최대 7개까지 고릅니다. 각 항목은 다음 형식으로 작성합니다.
   · num: "9번", "서술형 3"처럼 문항 표기
   · area: "어휘" | "어법" | "독해" | "서술형" | "듣기·기타" 중 하나
@@ -175,6 +177,13 @@ const PROMPT = `당신은 한국 학원의 영어 내신 분석 담당 교사입
 - roadmap: 다음 내신까지의 3단계 학습 로드맵. 정확히 3개를 만들고, step은 "1단계 · 기초 다지기", "2단계 · 유형 변형", "3단계 · 실전 모의" 형식의 단계명으로, detail은 이번 시험의 약점을 보완할 구체적인 학습 행동을 한국어 1문장(30~60자)으로 적습니다.
 - delta: 직전 시험 대비 점수 변화가 사진에 보이면 "+6점"처럼 적고, 없으면 ""로 둡니다.
 - 반드시 정해진 JSON 스키마만 정확히 출력하세요. 마크다운이나 설명 문장을 덧붙이지 마세요.`;
+
+// 시스템 프롬프트에 [반복 인식 오류 주의사항] 섹션(최대 6개 규칙)을 자동 삽입합니다.
+function buildAnalyzePrompt(recognitionSection) {
+  const section = String(recognitionSection == null ? '' : recognitionSection).trim()
+    || recognition.buildRecognitionPromptSection(null);
+  return `${PROMPT_HEAD}\n\n${section}\n\n${PROMPT_TAIL}`;
+}
 
 function sendJson(res, status, payload) {
   res.statusCode = status;
@@ -366,8 +375,9 @@ function normalizeReport(raw) {
     : [];
 
   return {
-    name: cleanText(src.name, 80),
-    school: cleanText(src.school, 80),
+    // 개인정보 보호(가명화): AI가 무엇을 반환하든 학생 이름·학교는 빈 문자열로 강제 마스킹합니다.
+    name: '',
+    school: '',
     grade,
     period: cleanText(src.period, 120),
     score,
@@ -643,7 +653,33 @@ module.exports = async function handler(req, res) {
     const cfg = getConfig();
     usageCtx.model = cfg.primary;
     const deadline = startedAt + cfg.totalBudgetMs;
-    const parts = [{ text: PROMPT }].concat(
+
+    // 누적된 반복 인식 오류 규칙(최대 6개)을 읽어 시스템 프롬프트의 [반복 인식 오류 주의사항]에 자동 반영합니다.
+    // Supabase 조회 실패·테이블 부재·시간 초과 시에도 기본 내장 주의사항만으로 지연/실패 없이 정상 분석합니다.
+    let recognitionStats = null;
+    let recognitionSource = 'default';
+    if (supabase.isConfigured()) {
+      try {
+        const fetched = await recognition.getRecognitionStats({ limit: 500, timeoutMs: 2200 });
+        if (fetched && fetched.available) {
+          recognitionStats = fetched.stats;
+          recognitionSource = 'supabase';
+        } else if (fetched && fetched.reason) {
+          console.warn('[analyze] recognition rules fallback:', fetched.reason);
+        }
+      } catch (recErr) {
+        recognitionSource = 'default';
+        console.warn('[analyze] recognition rules fetch failed:', safeMessage(recErr && recErr.message, 200));
+      }
+    }
+    const recognitionRules = recognition.collectPromptRules(recognitionStats);
+    const recognitionInfo = {
+      source: recognitionSource,
+      ruleCount: recognitionRules.length,
+      topTypes: (recognitionStats && recognitionStats.byType ? recognitionStats.byType : []).slice(0, 3).map((t) => t.type)
+    };
+    const promptText = buildAnalyzePrompt(recognition.buildRecognitionPromptSection(recognitionStats));
+    const parts = [{ text: promptText }].concat(
       images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } }))
     );
 
@@ -690,6 +726,7 @@ module.exports = async function handler(req, res) {
             imageCount: images.length,
             keySource: serverKey ? 'server' : 'client',
             academy: usageCtx.code ? { code: usageCtx.code, name: usageCtx.academyName } : null,
+            recognitionRules: recognitionInfo,
             elapsedMs: Date.now() - startedAt
           }
         });
@@ -710,6 +747,7 @@ module.exports = async function handler(req, res) {
       imageCount: images.length,
       keySource: serverKey ? 'server' : 'client',
       academy: usageCtx.code ? { code: usageCtx.code, name: usageCtx.academyName } : null,
+      recognitionRules: recognitionInfo,
       elapsedMs: Date.now() - startedAt,
       ...(lastFailure && lastFailure.detail ? { lastError: safeMessage(lastFailure.detail, 200) } : {})
     };
@@ -817,3 +855,8 @@ module.exports = async function handler(req, res) {
     });
   }
 };
+
+module.exports.buildAnalyzePrompt = buildAnalyzePrompt;
+module.exports.normalizeReport = normalizeReport;
+module.exports.PROMPT_HEAD = PROMPT_HEAD;
+module.exports.PROMPT_TAIL = PROMPT_TAIL;

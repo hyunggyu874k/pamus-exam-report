@@ -281,6 +281,23 @@
   .ok-badge.fail { background: var(--red-soft); color: var(--red); }
   .empty { font-size: 12.5px; color: var(--quiet); padding: 16px 4px; text-align: center; }
 
+  /* ---------- Recognition feedback stats ---------- */
+  .recog-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .recog-total { font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .recog-sub { font-size: 11.5px; color: var(--quiet); }
+  .recog-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .recog-grid { grid-template-columns: 1fr; } }
+  .recog-block-title { font-size: 12px; font-weight: 800; color: var(--quiet); margin-bottom: 8px; }
+  .recog-bar-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .recog-bar-label { font-size: 12px; font-weight: 700; color: var(--text); min-width: 0; word-break: keep-all; }
+  .recog-bar-track { height: 9px; border-radius: 999px; background: var(--fill); overflow: hidden; min-width: 40px; }
+  .recog-bar-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green-2), var(--accent)); }
+  .recog-bar-count { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .recog-memo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .recog-memo-list li { background: var(--fill); border-radius: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--text); word-break: break-word; }
+  .recog-memo-list .memo-meta { display: block; margin-top: 2px; font-size: 10.5px; color: var(--quiet); font-weight: 600; }
+  .recog-empty-note { font-size: 12px; color: var(--quiet); line-height: 1.55; }
+
   /* ---------- Edit modal ---------- */
   .modal {
     position: fixed; inset: 0; z-index: 80;
@@ -443,6 +460,16 @@
     </div>
   </section>
 
+  <section class="section" aria-label="인식 오류 통계">
+    <div class="section-head">
+      <div class="section-title">🔍 인식 오류 통계</div>
+      <div class="section-note">익명 제보 · 유형별 TOP · 자주 틀린 표기 메모</div>
+    </div>
+    <div class="card" id="recogCard">
+      <div id="recogContent"><div class="empty">불러오는 중…</div></div>
+    </div>
+  </section>
+
   <div class="footer-note">
     초대 코드 확인·사용량 기록은 <a href="/">파머스영어 내신 리포트</a> 앱의 AI 자동 분석에서 자동으로 이뤄집니다.
   </div>
@@ -577,6 +604,7 @@
     renderKpis(data);
     renderAcademies(data);
     renderLogs(data);
+    loadRecognition();
   }
 
   function renderKpis(data) {
@@ -852,6 +880,76 @@
     toast('학원 코드를 삭제했어요');
     await loadDashboard(false);
   });
+
+  // ---------- recognition feedback stats ----------
+  async function loadRecognition() {
+    const el = $('recogContent');
+    if (!el) return;
+    el.innerHTML = '<div class="empty">불러오는 중…</div>';
+    try {
+      const res = await fetch('/api/recognition-feedback', {
+        method: 'GET',
+        headers: { 'x-admin-password': adminPw },
+        cache: 'no-store'
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok || !data || !data.ok) {
+        const msg = (data && (data.message || data.error)) || `인식 오류 통계를 불러오지 못했어요 (HTTP ${res.status}).`;
+        el.innerHTML = `<div class="empty">${esc(msg)}</div>`;
+        return;
+      }
+      if (!data.available) {
+        el.innerHTML = `<div class="recog-empty-note">${esc(data.message || '아직 인식 오류 통계를 사용할 수 없어요.')}</div>`;
+        return;
+      }
+      renderRecognition(data.stats || {});
+    } catch (e) {
+      el.innerHTML = '<div class="empty">인식 오류 통계를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>';
+    }
+  }
+
+  function renderRecognition(stats) {
+    const el = $('recogContent');
+    if (!el) return;
+    const total = Number(stats.total) || 0;
+    const byType = Array.isArray(stats.byType) ? stats.byType : [];
+    const memos = Array.isArray(stats.memos) ? stats.memos : [];
+    if (!total) {
+      el.innerHTML = '<div class="recog-empty-note">아직 저장된 인식 오류 제보가 없어요. 앱 2단계의 <strong>🔍 인식 오류 리포트 (선택)</strong>에서 저장하면 여기에 유형별 건수와 자주 틀린 표기 메모가 쌓입니다.</div>';
+      return;
+    }
+    const maxCount = byType.reduce((m, it) => Math.max(m, Number(it.count) || 0), 1);
+    const barsHtml = byType.length
+      ? byType.map((it) => {
+          const cnt = Number(it.count) || 0;
+          const pct = Math.max(4, Math.round((cnt / maxCount) * 100));
+          return `<div class="recog-bar-row">
+            <div class="recog-bar-label">${esc(it.type)}</div>
+            <div class="recog-bar-track"><span class="recog-bar-fill" style="width:${pct}%"></span></div>
+            <div class="recog-bar-count">${cnt}건</div>
+          </div>`;
+        }).join('')
+      : '<div class="recog-empty-note">유형 선택 없이 메모만 저장된 제보가 있어요.</div>';
+    const memosHtml = memos.length
+      ? `<ul class="recog-memo-list">${memos.map((m) => `<li>“${esc(m.memo)}”<span class="memo-meta">${Number(m.count) || 1}회 · 마지막 ${m.lastAt ? fmtDateTime(m.lastAt) : '-'}</span></li>`).join('')}</ul>`
+      : '<div class="recog-empty-note">아직 익명 표기 메모가 없어요.</div>';
+    el.innerHTML = `
+      <div class="recog-top">
+        <span class="recog-total">총 ${total}건</span>
+        <span class="recog-sub">유형 ${byType.length}종 · 최근 제보 기준 집계 (익명, 개인정보 미수집)</span>
+      </div>
+      <div class="recog-grid">
+        <div>
+          <div class="recog-block-title">유형별 발생 건수 TOP</div>
+          ${barsHtml}
+        </div>
+        <div>
+          <div class="recog-block-title">자주 틀린 표기 메모</div>
+          ${memosHtml}
+        </div>
+      </div>`;
+  }
 
   // ---------- boot ----------
   (async function boot() {

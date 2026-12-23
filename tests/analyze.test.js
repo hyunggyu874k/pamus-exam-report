@@ -129,7 +129,9 @@ test('1차 모델이 503 high demand 를 반환하면 백오프 후 2차 모델�
 
   assert.equal(res.statusCode, 200);
   assert.equal(json.ok, true);
-  assert.equal(json.report.name, '김서준');
+  // 개인정보 보호(가명화): Gemini가 이름·학교를 반환해도 서버가 빈 문자열로 강제 마스킹합니다.
+  assert.equal(json.report.name, '');
+  assert.equal(json.report.school, '');
   assert.equal(json.report.score, 85);
   assert.equal(json.report.roadmap.length, 3);
   assert.equal(json.meta.model, 'gemini-3.1-flash-lite');
@@ -357,6 +359,36 @@ test('200 이지만 빈 응답이면 재시도 없이 EMPTY_RESPONSE 로 종료'
   assert.equal(res.statusCode, 502);
   assert.equal(json.code, 'EMPTY_RESPONSE');
   assert.equal(calls, 1);
+});
+
+test('개인정보 가명화: 프롬프트에 이름·학교 추출 금지가 명시되고, 응답 name·school 은 항상 빈 문자열이다', async () => {
+  let promptSeen = '';
+  global.fetch = async (_url, init) => {
+    promptSeen = JSON.parse(init.body).contents[0].parts[0].text;
+    return geminiOk(); // REPORT에는 name '김서준', school '길음중학교' 가 들어 있음
+  };
+  const { res, json } = await callPost();
+  assert.equal(res.statusCode, 200);
+  assert.equal(json.report.name, '');
+  assert.equal(json.report.school, '');
+  // 프롬프트: 개인정보 추출 금지 + 가림막 영역 추측 금지 + 반복 인식 오류 주의사항 기본 내장
+  assert.match(promptSeen, /개인정보는 절대 추출하지 말고/);
+  assert.match(promptSeen, /name과 school은 항상 빈 문자열/);
+  assert.match(promptSeen, /가림막/);
+  assert.match(promptSeen, /\[반복 인식 오류 주의사항\]/);
+  assert.match(promptSeen, /빗금\(\/\)/);
+  assert.match(promptSeen, /△/);
+  // 응답 본문 어디에도 학생 이름·학교가 남지 않는다.
+  assert.ok(!res.body.includes('김서준'));
+  assert.ok(!res.body.includes('길음중학교'));
+});
+
+test('normalizeReport: 어떤 입력이 와도 name·school 은 빈 문자열로 강제된다', () => {
+  const out = handler.normalizeReport({ name: '홍길동', school: '아무고등학교', grade: '중2', score: 90, maxScore: 100, areas: {}, wrongs: [] });
+  assert.equal(out.name, '');
+  assert.equal(out.school, '');
+  assert.equal(out.grade, '중2');
+  assert.equal(out.score, 90);
 });
 
 test('BYOK 요청 키는 서버 키가 없을 때 사용되고, 응답에는 노출되지 않는다', async () => {

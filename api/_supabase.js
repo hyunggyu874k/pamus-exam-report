@@ -2,7 +2,7 @@
  * api/_supabase.js
  * 가벼운 Supabase REST(PostgREST) 헬퍼 — 외부 패키지 0개, 내장 fetch만 사용합니다.
  * 서버(Vercel Serverless Function) 전용이며 SUPABASE_SERVICE_ROLE_KEY(secret key)로만 접근합니다.
- * 테이블: pamus_academies, pamus_usage_logs (openbuild-gallery의 기존 테이블과 무관)
+ * 테이블: pamus_academies, pamus_usage_logs, pamus_recognition_feedback (openbuild-gallery의 기존 테이블과 무관)
  */
 
 const DEFAULT_TIMEOUT_MS = 8000;

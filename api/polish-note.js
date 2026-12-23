@@ -6,7 +6,9 @@
  * 요청 본문: { memo, tone, studentName?, grade?, academyCode?, apiKey? }
  *   - memo: 필수, 2~400자 (선생님이 짧게 적은 키워드/메모)
  *   - tone: 'praise' | 'encourage' | 'focus'  (별칭: cheer→encourage, care→focus)
- *   - studentName/grade: 선택 (문장에 이름을 자연스럽게 1회 넣을 때 참고)
+ *   - studentName: 가명 토큰 "__STUDENT__"만 보냅니다. 실명이 실수로 전달돼도 서버가
+ *     프롬프트·로그에 남기지 않도록 "__STUDENT__" 토큰으로 중립화합니다.
+ *     (실제 이름 복원은 브라우저 로컬에서 lib/privacy.js restoreStudentName 으로만 수행)
  *   - academyCode: DB 설정 시 필수(REQUIRE_ACADEMY_CODE=false 로만 해제) — /api/analyze 와 동일 규칙
  *   - apiKey: BYOK 키(선택). 서버 환경변수 GEMINI_API_KEY 가 있으면 서버 키를 우선 사용
  *
@@ -40,6 +42,8 @@ const MIN_MEMO_LENGTH = 2;
 const MAX_MEMO_LENGTH = 400;
 const MAX_OUTPUT_LENGTH = 400;
 const GRADES = ['초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
+// 학생 이름 가명 토큰 — 실제 이름은 브라우저 밖으로 나가지 않습니다.
+const STUDENT_PLACEHOLDER = '__STUDENT__';
 
 // 말투 3종: 프론트엔드 칩(praise / cheer / care)에서 아래 정식 키로 매핑해 보냅니다.
 const TONES = {
@@ -137,6 +141,22 @@ function normalizeMemo(raw) {
     .trim();
 }
 
+// 메모 안에 실제 이름이 들어 있어도 프롬프트로 빠져나가지 않도록 가명 토큰으로 치환합니다.
+function neutralizeMemoName(input, rawName) {
+  let out = String(input == null ? '' : input);
+  const full = cleanStr(rawName).slice(0, 30);
+  if (!full) return out;
+  out = out.split(full).join(STUDENT_PLACEHOLDER);
+  if (full.length >= 3) {
+    const given = full.slice(1);
+    const esc = given.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const particles = '(?:에게|한테|으로|이가|이는|이를|이의|와|과|은|는|을|를|의|이|가|도|만|로|야|아)?';
+    const re = new RegExp(esc + '(?=' + particles + '(?:[\\s,.!?~]|$))', 'g');
+    out = out.replace(re, STUDENT_PLACEHOLDER);
+  }
+  return out;
+}
+
 function validateMemo(raw) {
   const memo = normalizeMemo(raw);
   if (memo.length < MIN_MEMO_LENGTH) {
@@ -162,14 +182,16 @@ function buildPrompt({ memo, tone, studentName, grade }) {
   const toneInfo = TONES[tone] || TONES.praise;
   const name = cleanStr(studentName).slice(0, 30);
   const gradeStr = cleanStr(grade).slice(0, 10);
+  // 실제 이름은 어떤 경우에도 프롬프트에 넣지 않습니다. 이름이 필요한 자리는 가명 토큰만 사용합니다.
+  const usePlaceholder = !!name && name !== '학생';
   const lines = [];
 
   lines.push("당신은 한국 학원의 따뜻한 영어 담당 선생님입니다. 선생님이 짧게 적은 관찰 메모를 학부모님께 보내는 '담당 선생님 한마디' 2~3문장(공백 포함 90~180자)으로 자연스럽게 풀어 다듬어 주세요.");
   lines.push('');
   lines.push('[학생 정보]');
-  if (name) {
-    lines.push(`- 학생 이름: ${name}`);
-    lines.push(`- 이름은 문장 전체에서 "${nameWithJosa(name)}" 형태로 딱 1회만 부르고, 이름을 줄인 표현으로 다시 부르거나 반복하지 않습니다.`);
+  if (usePlaceholder) {
+    lines.push(`- 학생 이름: ${STUDENT_PLACEHOLDER} (실제 이름이 가려진 자리표시자 토큰입니다. 토큰을 다른 말로 바꾸거나 풀어 쓰지 마세요.)`);
+    lines.push(`- 이름은 문장 전체에서 "${STUDENT_PLACEHOLDER}" 토큰을 그대로 써서 딱 1회만 부르고(예: "${STUDENT_PLACEHOLDER}이가", "${STUDENT_PLACEHOLDER}는"), 토큰을 풀어 쓰거나 이름을 줄인 표현으로 다시 부르거나 반복하지 않습니다.`);
   } else {
     lines.push('- 학생 이름: 없음 (이름이나 "학생"이라는 말을 억지로 넣지 않습니다)');
   }
@@ -256,7 +278,8 @@ function cleanPolished(raw) {
   // 불릿·번호·굵게 표시 제거
   text = text.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/gm, '');
   text = text.replace(/\*\*(.+?)\*\*/g, '$1');
-  text = text.replace(/__([^_]+?)__/g, '$1');
+  // __STUDENT__ 가명 토큰은 마크다운 굵게(__text__) 제거 대상에서 보호합니다.
+  text = text.replace(/__([^_]+?)__/g, (m) => (m === STUDENT_PLACEHOLDER ? m : m.slice(2, -2)));
   // 줄 끝 공백·과한 빈 줄 정리
   text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   if (text.length > MAX_OUTPUT_LENGTH) {
@@ -377,7 +400,7 @@ module.exports = async function handler(req, res) {
       hasServerKey: Boolean((process.env.GEMINI_API_KEY || '').trim()),
       hasDatabase: gate.dbConfigured,
       requiresAcademyCode: gate.requireCode,
-      message: 'POST 요청으로 { memo: "어휘력이 향상했고 스피킹이 자연스러움", tone: "praise", studentName: "김서준", academyCode: "pamus-..." } 를 보내면 선택한 말투로 다듬은 선생님 한마디를 돌려줍니다.'
+      message: 'POST 요청으로 { memo: "어휘력이 향상했고 스피킹이 자연스러움", tone: "praise", studentName: "__STUDENT__", academyCode: "pamus-..." } 를 보내면 선택한 말투로 다듬은 선생님 한마디를 돌려줍니다. 실제 이름은 보내지 않고 브라우저에서만 복원합니다.'
     });
   }
   if (req.method === 'OPTIONS') {
@@ -495,12 +518,20 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const memo = validateMemo(payload.memo);
+    let memo = validateMemo(payload.memo);
     const toneKey = normalizeTone(payload.tone);
+    const rawStudentName = cleanStr(payload.studentName || payload.student || '').slice(0, 30);
+    // 이중 안전장치: 실명이 실수로 전달돼도 프롬프트에 남지 않도록 메모 속 이름도 토큰으로 치환합니다.
+    const looksLikePlaceholder = !rawStudentName || rawStudentName === STUDENT_PLACEHOLDER || rawStudentName === '학생';
+    const nameNeutralized = !looksLikePlaceholder;
+    if (nameNeutralized) {
+      memo = neutralizeMemoName(memo, rawStudentName);
+    }
+    const placeholderMode = rawStudentName && rawStudentName !== '학생';
     const prompt = buildPrompt({
       memo,
       tone: toneKey,
-      studentName: payload.studentName || payload.student || '',
+      studentName: placeholderMode ? STUDENT_PLACEHOLDER : '',
       grade: payload.grade || ''
     });
 
@@ -548,6 +579,7 @@ module.exports = async function handler(req, res) {
             tone: toneKey,
             keySource: serverKey ? 'server' : 'client',
             academy: usageCtx.code ? { code: usageCtx.code, name: usageCtx.academyName } : null,
+            privacy: { placeholder: STUDENT_PLACEHOLDER, placeholderUsed: !!placeholderMode, nameNeutralized: nameNeutralized },
             elapsedMs: Date.now() - startedAt
           }
         });
@@ -675,3 +707,5 @@ module.exports.nameWithJosa = nameWithJosa;
 module.exports.hasHangulBatchim = hasHangulBatchim;
 module.exports.getConfig = getConfig;
 module.exports.getAcademyGate = getAcademyGate;
+module.exports.STUDENT_PLACEHOLDER = STUDENT_PLACEHOLDER;
+module.exports.neutralizeMemoName = neutralizeMemoName;
