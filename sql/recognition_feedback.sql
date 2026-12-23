@@ -25,18 +25,9 @@ create table if not exists public.pamus_recognition_feedback (
   constraint pamus_recognition_feedback_memo_len
     check (memo is null or char_length(memo) <= 100),
   constraint pamus_recognition_feedback_types_len
-    check (coalesce(array_length(types, 1), 0) <= 8),
-  constraint pamus_recognition_feedback_types_known
-    check (types <@ array[
-      '채점 기호 혼동(V/빗금/세모)',
-      '붉은펜 흐림·번짐',
-      '기울기·그림자',
-      '손글씨 오독',
-      '문항 번호 밀림',
-      '서술형 부분점수',
-      '페이지 누락/중복',
-      '기타 표기'
-    ]::text[])
+    check (coalesce(array_length(types, 1), 0) <= 8)
+  -- 유효한 오류 유형 8종 화이트리스트는 API(api/_recognition.js ERROR_TYPES)에서 검증합니다.
+  -- (DDL CHECK에 한글 리터럴을 넣지 않아 SQL Editor·마이그레이션 도구에서 ASCII만으로 실행 가능)
 );
 
 create index if not exists pamus_recognition_feedback_created_idx
